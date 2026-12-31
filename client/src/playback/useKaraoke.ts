@@ -26,13 +26,12 @@ export interface KaraokeElements {
 interface Options {
   song: SongPackage | null;
   game: Game | null;
-  guideEnabled: boolean;
   elements: KaraokeElements;
   onFinished: (results: PlayerResult[] | null) => void;
 }
 
 /** Runs a song: keeps media, lyrics, notes and the native scoring engine in step. */
-export function useKaraoke({ song, game, guideEnabled, elements, onFinished }: Options) {
+export function useKaraoke({ song, game, elements, onFinished }: Options) {
   const [lineIndex, setLineIndex] = useState(-1);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [scores, setScores] = useState<number[]>([]);
@@ -40,8 +39,6 @@ export function useKaraoke({ song, game, guideEnabled, elements, onFinished }: O
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const finished = useRef(false);
-  const guideWanted = useRef(guideEnabled);
-  guideWanted.current = guideEnabled;
   // The frame loop reads these without waiting for a render.
   const singersNow = useRef<(number | null)[]>([]);
   const position = useRef(0);
@@ -119,10 +116,8 @@ export function useKaraoke({ song, game, guideEnabled, elements, onFinished }: O
       const ms = clock.read(now);
       position.current = ms;
       if (elements.video.current) follow(music, elements.video.current);
-      if (elements.guide.current) {
-        if (guideWanted.current) follow(music, elements.guide.current);
-        else if (!elements.guide.current.paused) elements.guide.current.pause();
-      }
+      // The guide also plays while silent: starting it mid-song would need a seek.
+      if (elements.guide.current) follow(music, elements.guide.current);
       if (!music.paused && now - lastSync > SYNC_INTERVAL_MS) sync();
 
       const index = lineIndexAt(song.lines, ms);

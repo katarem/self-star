@@ -54,7 +54,6 @@ export function SingScreen({ api, song, game, onExit, onRestart, onResults }: Pr
   const karaoke = useKaraoke({
     song: songPackage,
     game,
-    guideEnabled: volumes.guide > 0,
     elements,
     onFinished,
   });

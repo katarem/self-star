@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Follows Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|chore|build|ci|perf)(\([a-z0-9-]+\))?!?: .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::Use 'type(scope): description', for example 'feat(client): add duets'"
+            exit 1
+          fi
+
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  # Slow and expensive, so only for pull requests labelled "installers".
+  installers:
+    if: contains(github.event.pull_request.labels.*.name, 'installers')
+    uses: ./.github/workflows/installers.yml
+    with:
+      version: 0.0.1

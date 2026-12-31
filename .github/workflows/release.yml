@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  version:
+    name: Next version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: next
+        run: echo "version=$(scripts/next-version.sh)" | tee -a "$GITHUB_OUTPUT"
+
+  installers:
+    needs: [checks, version]
+    if: needs.version.outputs.version != ''
+    uses: ./.github/workflows/installers.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
+
+  images:
+    name: Server image (${{ matrix.torch }})
+    needs: [version, installers]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - torch: cu128
+            suffix: ""
+          - torch: cpu
+            suffix: -cpu
+    steps:
+      - uses: actions/checkout@v5
+      - name: Make room for the CUDA libraries
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: server
+          push: true
+          build-args: |
+            TORCH=${{ matrix.torch }}
+            VERSION=${{ needs.version.outputs.version }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            ${{ env.IMAGE }}:${{ needs.version.outputs.version }}${{ matrix.suffix }}
+            ${{ env.IMAGE }}:latest${{ matrix.suffix }}
+
+  publish:
+    name: Publish
+    needs: [version, installers, images]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/installers
+      - uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --unreleased --tag v${{ env.VERSION }} --strip all
+        env:
+          OUTPUT: ${{ runner.temp }}/notes.md
+      - uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --tag v${{ env.VERSION }}
+        env:
+          OUTPUT: CHANGELOG.md
+      - name: Collect the installers
+        run: |
+          mkdir "$RUNNER_TEMP/assets"
+          find "$RUNNER_TEMP/installers" -type f -exec cp {} "$RUNNER_TEMP/assets/" \;
+          cp compose.yaml compose.cpu.yaml "$RUNNER_TEMP/assets/"
+          (cd "$RUNNER_TEMP/assets" && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+      - name: Warn about the debug signature
+        if: env.SIGNED != 'true'
+        run: |
+          printf '\n%s\n' "> The APK of this release is signed with a temporary key: uninstall the previous version before installing it." >> "$RUNNER_TEMP/notes.md"
+        env:
+          SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      - name: Commit the changelog, tag and release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "chore(release): $VERSION [skip ci]"
+          git tag -a "v$VERSION" -m "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+          gh release create "v$VERSION" "$RUNNER_TEMP"/assets/* \
+            --title "SelfStar $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

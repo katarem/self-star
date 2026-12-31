@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits"],
+  "packageRules": [
+    {
+      "description": "YouTube changes often and only the latest yt-dlp keeps up",
+      "matchPackageNames": ["yt-dlp"],
+      "semanticCommitType": "fix",
+      "schedule": ["at any time"]
+    }
+  ]
+}

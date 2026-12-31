@@ -62,6 +62,34 @@ def test_line_without_any_heard_word_uses_its_own_window():
     assert_consistent(lines)
 
 
+def test_line_does_not_start_before_its_published_time():
+    timed = [TimedLine(1000, "quien canta aqui"), TimedLine(8000, "todos cantan juntos")]
+    lines = align_lyrics(
+        timed,
+        heard((1000, 1400, "quien"), (1400, 1900, "canta"), (2000, 2500, "aqui"),
+              # Stretched back over the pause.
+              (2500, 8400, "todos"), (8400, 9000, "cantan"), (9000, 9500, "juntos")),
+    )  # fmt: skip
+    assert lines[1].start_ms == 8000
+    assert_consistent(lines)
+
+
+def test_word_heard_far_before_its_line_is_ignored():
+    timed = [
+        TimedLine(1000, "quien canta"),
+        TimedLine(8000, "todos cantan juntos"),
+        TimedLine(12_000, "hoy"),
+    ]
+    lines = align_lyrics(
+        timed,
+        heard((1000, 1400, "quien"), (1400, 1900, "canta"),
+              (5000, 5400, "todos"), (8400, 9000, "cantan"), (9000, 9500, "juntos"),
+              (12_000, 12_500, "hoy")),
+    )  # fmt: skip
+    assert lines[1].start_ms == 8000
+    assert_consistent(lines)
+
+
 def test_lyrics_of_another_song_are_rejected():
     assert align_lyrics(TIMED, heard((0, 500, "completely"), (500, 900, "different"))) is None
 

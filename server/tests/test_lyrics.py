@@ -31,6 +31,10 @@ def test_lrc_lines_may_carry_several_timestamps():
     ]
 
 
+def test_word_timestamps_of_enhanced_lrc_are_not_shown():
+    assert parse_lrc("[00:01.00] <00:01.00> Hello <00:01.50>you") == [TimedLine(1000, "Hello you")]
+
+
 def test_alignment_keeps_published_text_and_corrects_the_offset():
     lines = align_lyrics(
         TIMED,

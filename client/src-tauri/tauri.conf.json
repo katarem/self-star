@@ -29,6 +29,7 @@
       "icons/icon.ico"
     ],
     "android": { "minSdkVersion": 26 },
+    "macOS": { "signingIdentity": "-", "entitlements": "Entitlements.plist" },
     "linux": {
       "appimage": { "bundleMediaFramework": true },
       "deb": {

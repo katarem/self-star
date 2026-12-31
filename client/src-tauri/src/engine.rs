@@ -92,10 +92,14 @@ impl Engine {
 
     /// Closes the microphones and returns what had been collected.
     pub fn stop(&self) -> Mode {
-        let Some(running) = lock(&self.running).take() else {
+        // Held until the devices are closed, so that a new capture never finds them busy.
+        let mut slot = lock(&self.running);
+        let Some(running) = slot.take() else {
             return Mode::default();
         };
-        std::mem::take(&mut lock(&running.shared).mode)
+        let mode = std::mem::take(&mut lock(&running.shared).mode);
+        drop(running);
+        mode
     }
 
     pub fn sync_clock(&self, position_ms: f64, playing: bool) {

@@ -99,6 +99,7 @@ function Calibration({ onMeasured }: { onMeasured: (latencyMs: number) => void }
       syncClock(audio.currentTime * 1000, !audio.paused).catch(() => {});
     };
     const timer = window.setInterval(sync, SYNC_INTERVAL_MS);
+    let cancelled = false;
     const release = () => {
       window.clearInterval(timer);
       audio.pause();
@@ -106,11 +107,13 @@ function Calibration({ onMeasured }: { onMeasured: (latencyMs: number) => void }
       cleanUp.current = () => {};
     };
     cleanUp.current = () => {
+      cancelled = true;
       release();
       stopCapture();
     };
     try {
       await startCalibration(microphone, (update) => setLevel(update.microphones[0]?.level ?? 0));
+      if (cancelled) return;
       const ended = new Promise((resolve, reject) => {
         audio.onended = resolve;
         audio.onerror = reject;

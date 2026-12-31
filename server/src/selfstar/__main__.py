@@ -38,7 +38,14 @@ def main() -> None:
     device = resolve_device(settings.device)
     youtube = YouTube(settings)
     app = create_app(settings, KaraokeProcessor(settings, youtube, device), youtube, device)
-    config = uvicorn.Config(app, host=settings.host, port=settings.port, log_config=None)
+    config = uvicorn.Config(
+        app,
+        host=settings.host,
+        port=settings.port,
+        log_config=None,
+        # Progress streams stay open for minutes; Docker kills the process after ten seconds.
+        timeout_graceful_shutdown=3,
+    )
     logging.getLogger("uvicorn.access").addFilter(RedactToken())
     uvicorn.Server(config).run()
 

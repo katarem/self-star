@@ -1,5 +1,6 @@
 """YouTube search and download through yt-dlp."""
 
+import io
 import re
 from pathlib import Path
 from typing import Any
@@ -18,7 +19,7 @@ FORMAT = (
 )
 NOISE = re.compile(
     r"\s*[(\[|][^)\]|]*\b(official|oficial|video|videoclip|audio|lyrics?|letra|visuali[sz]er|"
-    r"remaster(ed)?|hd|hq|4k|mv|m/v)\b[^)\]|]*([)\]|]|$)",
+    r"remaster(ed)?|hd|h\.?q|4k|mv|m/v)\b[^)\]|]*([)\]|]|$)",
     re.IGNORECASE,
 )
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -50,7 +51,12 @@ class YouTube:
     def _options(self, **extra: Any) -> dict[str, Any]:
         options: dict[str, Any] = {"logger": _Silent(), "noprogress": True, "socket_timeout": 20}
         if self._settings.cookies_file:
-            options["cookiefile"] = str(self._settings.cookies_file)
+            # yt-dlp writes the cookies back on exit. A copy in memory allows a read-only file and
+            # keeps searches and downloads from overwriting each other's.
+            try:
+                options["cookiefile"] = io.StringIO(self._settings.cookies_file.read_text("utf-8"))
+            except OSError as error:
+                raise PipelineError(f"Cannot read the YouTube cookies file: {error}") from error
         return options | extra
 
     def search(self, query: str, limit: int) -> list[SearchResult]:

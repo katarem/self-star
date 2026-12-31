@@ -15,7 +15,7 @@ export function App() {
   const [changingServer, setChangingServer] = useState(false);
   // Changing the key mounts the song again from the start.
   const [attempt, setAttempt] = useState(0);
-  const { screen, open, replace, back } = useNavigation();
+  const { screen, open, replace, back, home } = useNavigation();
   const api = useMemo(() => server && new ApiClient(server), [server]);
 
   if (!api || !server || changingServer) {
@@ -26,7 +26,7 @@ export function App() {
           savePreferences({ server: connected });
           setServer(connected);
           setChangingServer(false);
-          replace({ name: "library" });
+          home();
         }}
       />
     );
@@ -83,7 +83,7 @@ export function App() {
           results={screen.results}
           lines={screen.lines}
           onAgain={() => replace({ name: "sing", song: screen.song, game: screen.game })}
-          onLibrary={() => replace({ name: "library" })}
+          onLibrary={home}
         />
       );
   }

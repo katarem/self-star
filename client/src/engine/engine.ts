@@ -89,7 +89,7 @@ export const startSession = (
   latencyMs: number,
   onUpdate: OnUpdate,
 ) =>
-  invoke<(number | null)[]>("start_session", {
+  inOrder<(number | null)[]>("start_session", {
     song,
     setup,
     microphones,

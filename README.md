@@ -51,7 +51,9 @@ server, for example `192.168.1.20:8000`.
 | macOS | `.dmg` |
 | Android 8 or later | `.apk` |
 
-The Windows and macOS installers are not signed, so the system shows a warning the first time.
+The Windows and macOS installers are not signed by a registered developer, so the system blocks them the
+first time. On Windows choose *More info > Run anyway*; on macOS, *Open Anyway* in *System Settings >
+Privacy & Security*.
 
 ### Microphones
 

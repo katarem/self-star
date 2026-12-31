@@ -53,7 +53,12 @@ class Worker:
         while (song_id := self._queue.get()) is not None:
             # A song deleted while it waited no longer matches and is skipped.
             if self._repository.transition(song_id, SongStatus.QUEUED, SongStatus.DOWNLOADING):
-                self._process(song_id)
+                try:
+                    self._process(song_id)
+                except Exception:
+                    # Not even the failure could be saved, for example with a full disk. The song
+                    # resumes on the next start; the rest of the queue must go on.
+                    log.exception("Could not record the outcome of song %s", song_id)
 
     def _process(self, song_id: str) -> None:
         song = self._repository.get(song_id)
@@ -89,9 +94,11 @@ class Worker:
                 has_notes=any(line.notes for line in package.lines),
             )
         except PipelineError as error:
+            shutil.rmtree(work_dir, ignore_errors=True)
             log.warning("Song %s failed: %s", song_id, error)
             self._update(song_id, status=SongStatus.FAILED, error=str(error))
         except Exception as error:
+            shutil.rmtree(work_dir, ignore_errors=True)
             log.exception("Unexpected error processing song %s", song_id)
             self._update(
                 song_id, status=SongStatus.FAILED, error=f"{type(error).__name__}: {error}"

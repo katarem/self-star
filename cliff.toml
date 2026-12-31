@@ -17,7 +17,7 @@ filter_unconventional = true
 tag_pattern = "v[0-9].*"
 # The comments only set the order of the groups.
 commit_parsers = [
-  { breaking = true, group = "<!-- 0 -->Breaking changes" },
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->Breaking changes" },
   { message = "^feat", group = "<!-- 1 -->Features" },
   { message = "^fix", group = "<!-- 2 -->Bug fixes" },
   { message = "^perf", group = "<!-- 3 -->Performance" },

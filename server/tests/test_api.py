@@ -1,6 +1,8 @@
 import dataclasses
 import json
 import logging
+import sqlite3
+import time
 
 import pytest
 
@@ -73,6 +75,25 @@ def test_failed_import_can_be_retried(make_client, youtube):
     assert client.post(f"/api/songs/{VIDEO_ID}/retry").status_code == 202
     assert wait_until_done(client)["status"] == "ready"
     assert client.post(f"/api/songs/{VIDEO_ID}/retry").status_code == 409
+
+
+def test_worker_survives_when_a_failure_cannot_be_saved(make_client, youtube, monkeypatch):
+    client = make_client()
+    youtube.failure = "Disk full"
+    update = SongRepository.update
+
+    def broken_update(self, song_id, **changes):
+        if changes.get("status") == SongStatus.FAILED:
+            raise sqlite3.OperationalError("database or disk is full")
+        update(self, song_id, **changes)
+
+    monkeypatch.setattr(SongRepository, "update", broken_update)
+    client.post("/api/songs", json=IMPORT)
+    while youtube.downloads == 0:
+        time.sleep(0.01)
+    youtube.failure = None
+    client.post("/api/songs", json={**IMPORT, "videoId": "another_one"})
+    assert wait_until_done(client, "another_one")["status"] == "ready"
 
 
 def test_instrumental_song_is_ready_without_lyrics(make_client):

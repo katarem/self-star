@@ -13,12 +13,14 @@ SEARCH_URL = "https://lrclib.net/api/search"
 # Videos often add an intro or an outro; the aligner corrects the offset and rejects mismatches.
 MAX_DURATION_DELTA_S = 20
 TIMESTAMP = re.compile(r"\[(\d+):(\d+(?:\.\d+)?)\]")
+# Enhanced LRC also times each word, but not reliably enough to replace the transcription.
+WORD_TIMESTAMP = re.compile(r"<\d+:\d+(?:\.\d+)?>")
 
 
 def parse_lrc(text: str) -> list[TimedLine]:
     lines = []
     for raw in text.splitlines():
-        content = " ".join(TIMESTAMP.sub("", raw).split())
+        content = " ".join(WORD_TIMESTAMP.sub(" ", TIMESTAMP.sub("", raw)).split())
         for minutes, seconds in TIMESTAMP.findall(raw):
             lines.append(TimedLine(int(minutes) * 60_000 + round(float(seconds) * 1000), content))
     return sorted(lines, key=lambda line: line.start_ms)

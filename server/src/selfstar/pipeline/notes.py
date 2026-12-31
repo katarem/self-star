@@ -12,6 +12,9 @@ SPLIT_SEMITONES = 0.75
 SPLIT_FRAMES = 4
 # Shorter neighbours one semitone away are slides, not notes that a player could aim at.
 ORNAMENT_MS = 160
+# Anything shorter cannot be aimed at and is drawn as a dot.
+MIN_AIMABLE_MS = 250
+MAX_NOTE_GAP_MS = 120
 # Held notes usually outlast the end that speech recognition gives to a word.
 MAX_TAIL_MS = 1500
 
@@ -45,7 +48,7 @@ def add_notes(lines: list[Line], pitch: NDArray[np.float64]) -> list[Line]:
             ]
             end = max([word.end_ms, *(note.end_ms for note in found)])
             words.append(word.model_copy(update={"end_ms": end}))
-            notes.extend(_merge(found))
+            notes.extend(_absorb_short(_merge(found)))
         result.append(
             line.model_copy(update={"words": words, "notes": notes, "end_ms": words[-1].end_ms})
         )
@@ -102,6 +105,40 @@ def _merge(notes: list[Note]) -> list[Note]:
                 continue
         merged.append(note)
     return merged
+
+
+def _absorb_short(notes: list[Note]) -> list[Note]:
+    """Give the time of the notes too short to sing to the longest note beside them.
+
+    A short note with silence around it is dropped, unless it is all its word has.
+    """
+    remaining = list(notes)
+    while len(remaining) > 1:
+        index = min(range(len(remaining)), key=lambda i: _duration(remaining[i]))
+        short = remaining[index]
+        if _duration(short) >= MIN_AIMABLE_MS:
+            break
+        beside = [
+            position
+            for position in (index - 1, index + 1)
+            if 0 <= position < len(remaining)
+            and _gap(remaining[position], short) <= MAX_NOTE_GAP_MS
+        ]
+        if beside:
+            target = max(beside, key=lambda i: _duration(remaining[i]))
+            remaining[target] = remaining[target].model_copy(
+                update={
+                    "start_ms": min(short.start_ms, remaining[target].start_ms),
+                    "end_ms": max(short.end_ms, remaining[target].end_ms),
+                }
+            )
+        del remaining[index]
+    # Absorbing may leave two notes of the same pitch side by side.
+    return _merge(remaining)
+
+
+def _gap(a: Note, b: Note) -> int:
+    return max(a.start_ms, b.start_ms) - min(a.end_ms, b.end_ms)
 
 
 def _duration(note: Note) -> int:

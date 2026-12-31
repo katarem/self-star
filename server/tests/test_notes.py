@@ -48,3 +48,19 @@ def test_short_blips_and_silence_produce_no_notes():
 def test_short_slide_joins_the_note_it_leads_to():
     result = add_notes([line((0, 1000))], curve(100, (0, 10, 59), (10, 100, 60)))[0]
     assert notes_of(result) == [(0, 1000, 60, 0)]
+
+
+def test_short_notes_are_absorbed_by_the_longest_neighbour():
+    pitch = curve(100, (0, 40, 60), (40, 52, 65), (52, 100, 62))
+    result = add_notes([line((0, 1000))], pitch)[0]
+    assert notes_of(result) == [(0, 400, 60, 0), (400, 1000, 62, 0)]
+
+
+def test_isolated_short_note_is_dropped_when_the_word_has_others():
+    result = add_notes([line((0, 1000))], curve(100, (0, 50, 60), (70, 80, 67)))[0]
+    assert notes_of(result) == [(0, 500, 60, 0)]
+
+
+def test_short_word_keeps_its_only_note():
+    result = add_notes([line((0, 150))], curve(15, (0, 15, 60)))[0]
+    assert notes_of(result) == [(0, 150, 60, 0)]

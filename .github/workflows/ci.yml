@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited, labeled]
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -13,20 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  title:
-    name: Pull request title
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Follows Conventional Commits
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          pattern='^(feat|fix|refactor|test|docs|chore|build|ci|perf)(\([a-z0-9-]+\))?!?: .+'
-          if [[ ! "$TITLE" =~ $pattern ]]; then
-            echo "::error::Use 'type(scope): description', for example 'feat(client): add duets'"
-            exit 1
-          fi
-
   checks:
     uses: ./.github/workflows/checks.yml
 

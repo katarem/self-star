@@ -1,5 +1,6 @@
 """Builds karaoke lines: word times come from the transcription, text from LRCLIB if it matches."""
 
+import math
 import re
 import unicodedata
 from dataclasses import replace
@@ -77,7 +78,9 @@ def align_lyrics(timed: list[TimedLine], heard: list[HeardWord]) -> list[Line] |
             if index + 1 < len(timed)
             else window_start + LAST_LINE_MS
         )
-        known = [_within(anchors.get(row + i), window_start, window_end) for i in range(len(texts))]
+        # The last window is only a guess when nothing marks where the singing stops.
+        latest = window_end if index + 1 < len(timed) else math.inf
+        known = [_within(anchors.get(row + i), window_start, latest) for i in range(len(texts))]
         words = _fill_times(texts, known, window_start, window_end, cursor)
         row += len(texts)
         cursor = words[-1].end_ms
@@ -99,12 +102,13 @@ def _line_offset(timed: list[TimedLine], anchors: dict[int, HeardWord], fallback
     # Stretched words are early by any amount, so they would drag a median; the good ones agree.
     cluster = max(
         ([o for o in offsets if abs(o - center) <= OFFSET_CLUSTER_MS] for center in offsets),
-        key=len,
+        # On a tie the latest one wins, as stretching only makes words early.
+        key=lambda candidates: (len(candidates), median(candidates)),
     )
     return round(median(cluster))
 
 
-def _within(word: HeardWord | None, start: int, end: int) -> HeardWord | None:
+def _within(word: HeardWord | None, start: int, end: float) -> HeardWord | None:
     """Trim a heard word to the window of its line, or discard it if it belongs elsewhere."""
     if word is None:
         return None

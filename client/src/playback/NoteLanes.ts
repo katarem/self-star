@@ -1,17 +1,11 @@
 import type { Line } from "../api/types";
-import { foldOctave } from "./timeline";
+import { type SungPoint, sungStrokes } from "./trail";
 
 export const PLAYER_COLORS = ["#ff7a1a", "#5fd3e6", "#ff6fa5", "#b6e04c"];
 const MAX_PLAYERS = PLAYER_COLORS.length;
 /** Semitones visible at least, so that a monotone line is not drawn as a huge step. */
 const MIN_RANGE = 12;
 const MARGIN_MS = 250;
-
-interface SungPoint {
-  positionMs: number;
-  midi: number;
-  onPitch: boolean;
-}
 
 export interface LaneState {
   positionMs: number;
@@ -85,19 +79,18 @@ export class NoteLanes {
     }
 
     context.strokeStyle = color;
-    context.fillStyle = color;
-    for (const point of this.trails[player] ?? []) {
-      const target = line.notes.find(
-        (note) => point.positionMs >= note.startMs && point.positionMs < note.endMs,
-      );
-      // Hits fill the note itself; misses are drawn where they were sung.
-      const midi =
-        point.onPitch && target ? target.midi : foldOctave(point.midi, target?.midi ?? center);
-      const size = point.onPitch ? thickness * 0.8 : thickness * 0.35;
-      context.globalAlpha = point.onPitch ? 1 : 0.65;
+    context.lineJoin = "round";
+    for (const run of sungStrokes(this.trails[player] ?? [], line.notes, center)) {
+      const size = run.onPitch ? thickness * 0.8 : thickness * 0.35;
+      context.globalAlpha = run.onPitch ? 1 : 0.65;
+      context.lineWidth = size;
       context.beginPath();
-      context.arc(x(point.positionMs), y(midi), size / 2, 0, 2 * Math.PI);
-      context.fill();
+      for (const [index, point] of run.points.entries()) {
+        if (index === 0) context.moveTo(x(point.positionMs), y(point.midi));
+        // A lone sample still needs some length to be painted.
+        context.lineTo(x(point.positionMs) + 0.1, y(point.midi));
+      }
+      context.stroke();
     }
     context.globalAlpha = 1;
 

@@ -62,6 +62,52 @@ def test_line_without_any_heard_word_uses_its_own_window():
     assert_consistent(lines)
 
 
+def test_line_does_not_start_before_its_published_time():
+    timed = [TimedLine(1000, "quien canta aqui"), TimedLine(8000, "todos cantan juntos")]
+    lines = align_lyrics(
+        timed,
+        heard((1000, 1400, "quien"), (1400, 1900, "canta"), (2000, 2500, "aqui"),
+              # Stretched back over the pause.
+              (2500, 8400, "todos"), (8400, 9000, "cantan"), (9000, 9500, "juntos")),
+    )  # fmt: skip
+    assert lines[1].start_ms == 8000
+    assert_consistent(lines)
+
+
+def test_word_heard_far_before_its_line_is_ignored():
+    timed = [
+        TimedLine(1000, "quien canta"),
+        TimedLine(8000, "todos cantan juntos"),
+        TimedLine(12_000, "hoy"),
+    ]
+    lines = align_lyrics(
+        timed,
+        heard((1000, 1400, "quien"), (1400, 1900, "canta"),
+              (5000, 5400, "todos"), (8400, 9000, "cantan"), (9000, 9500, "juntos"),
+              (12_000, 12_500, "hoy")),
+    )  # fmt: skip
+    assert lines[1].start_ms == 8000
+    assert_consistent(lines)
+
+
+def test_stretched_line_does_not_set_the_offset_when_no_two_lines_agree():
+    timed = [TimedLine(10_000, "quien canta"), TimedLine(20_000, "todos cantan")]
+    lines = align_lyrics(
+        timed,
+        heard((7000, 10_500, "quien"), (10_500, 11_000, "canta"),
+              (20_000, 20_400, "todos"), (20_400, 21_000, "cantan")),
+    )  # fmt: skip
+    assert lines[0].start_ms == 10_000
+
+
+def test_slow_last_line_keeps_the_heard_times():
+    words = [f"word{i}" for i in range(20)]
+    timed = [TimedLine(1000, " ".join(words))]
+    slow = [(1000 + i * 500, 1400 + i * 500, word) for i, word in enumerate(words)]
+    lines = align_lyrics(timed, heard(*slow))
+    assert lines[0].end_ms == 10_900
+
+
 def test_lyrics_of_another_song_are_rejected():
     assert align_lyrics(TIMED, heard((0, 500, "completely"), (500, 900, "different"))) is None
 

@@ -1,7 +1,9 @@
 """Builds karaoke lines: word times come from the transcription, text from LRCLIB if it matches."""
 
+import math
 import re
 import unicodedata
+from dataclasses import replace
 from difflib import SequenceMatcher
 from statistics import median
 
@@ -13,6 +15,10 @@ MAX_OFFSET_DEVIATION_MS = 4000
 GUESSED_WORD_MS = 400
 MIN_WORD_MS = 40
 LAST_LINE_MS = 8000
+# Recognition often stretches the first word of a line back over the pause before it.
+EARLY_TOLERANCE_MS = 300
+LATE_TOLERANCE_MS = 1000
+OFFSET_CLUSTER_MS = 300
 
 LINE_GAP_MS = 700
 MAX_LINE_CHARS = 42
@@ -27,7 +33,8 @@ def align_lyrics(timed: list[TimedLine], heard: list[HeardWord]) -> list[Line] |
     """Place the words of ``timed`` on the times of ``heard``.
 
     The whole song is matched at once, which tolerates a constant offset between the lyrics and
-    the video. Returns None if they do not look like the same song.
+    the video. Once corrected, the published time of each line bounds the times of its words.
+    Returns None if they do not look like the same song.
     """
     rows = [(index, word) for index, line in enumerate(timed) for word in line.text.split()]
     expected = [
@@ -50,13 +57,14 @@ def align_lyrics(timed: list[TimedLine], heard: list[HeardWord]) -> list[Line] |
     if not pairs:
         return None
     offsets = {row: word.start_ms - expected[row] for row, word in pairs}
-    offset = round(median(offsets.values()))
+    typical = median(offsets.values())
     anchors = {
-        row: word for row, word in pairs if abs(offsets[row] - offset) <= MAX_OFFSET_DEVIATION_MS
+        row: word for row, word in pairs if abs(offsets[row] - typical) <= MAX_OFFSET_DEVIATION_MS
     }
     if len(anchors) / len(rows) < MIN_MATCH_RATIO:
         return None
 
+    offset = _line_offset(timed, anchors, round(typical))
     lines: list[Line] = []
     cursor = 0
     row = 0
@@ -70,12 +78,45 @@ def align_lyrics(timed: list[TimedLine], heard: list[HeardWord]) -> list[Line] |
             if index + 1 < len(timed)
             else window_start + LAST_LINE_MS
         )
-        known = [anchors.get(row + i) for i in range(len(texts))]
+        # The last window is only a guess when nothing marks where the singing stops.
+        latest = window_end if index + 1 < len(timed) else math.inf
+        known = [_within(anchors.get(row + i), window_start, latest) for i in range(len(texts))]
         words = _fill_times(texts, known, window_start, window_end, cursor)
         row += len(texts)
         cursor = words[-1].end_ms
         lines.append(_to_line(words))
     return lines
+
+
+def _line_offset(timed: list[TimedLine], anchors: dict[int, HeardWord], fallback: int) -> int:
+    """Delay of the video over the lyrics, measured where the lyrics are exact: line starts."""
+    offsets = []
+    row = 0
+    for line in timed:
+        count = len(line.text.split())
+        if count and (first := anchors.get(row)):
+            offsets.append(first.start_ms - line.start_ms)
+        row += count
+    if not offsets:
+        return fallback
+    # Stretched words are early by any amount, so they would drag a median; the good ones agree.
+    cluster = max(
+        ([o for o in offsets if abs(o - center) <= OFFSET_CLUSTER_MS] for center in offsets),
+        # On a tie the latest one wins, as stretching only makes words early.
+        key=lambda candidates: (len(candidates), median(candidates)),
+    )
+    return round(median(cluster))
+
+
+def _within(word: HeardWord | None, start: int, end: float) -> HeardWord | None:
+    """Trim a heard word to the window of its line, or discard it if it belongs elsewhere."""
+    if word is None:
+        return None
+    if word.end_ms <= start - EARLY_TOLERANCE_MS or word.start_ms >= end + LATE_TOLERANCE_MS:
+        return None
+    if word.start_ms >= start - EARLY_TOLERANCE_MS:
+        return word
+    return replace(word, start_ms=start, end_ms=max(word.end_ms, start + MIN_WORD_MS))
 
 
 def _fill_times(

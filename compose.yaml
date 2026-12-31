@@ -1,0 +1,29 @@
+# SelfStar server for computers with an NVIDIA graphics card.
+# Without one, use: docker compose -f compose.cpu.yaml up -d
+services:
+  selfstar:
+    image: ghcr.io/katarem/self-star:${SELFSTAR_IMAGE_TAG:-latest}
+    build:
+      context: server
+      args:
+        TORCH: cu128
+    restart: unless-stopped
+    ports:
+      - "${SELFSTAR_PORT:-8000}:8000"
+    environment:
+      SELFSTAR_ACCESS_TOKEN: ${SELFSTAR_ACCESS_TOKEN:-}
+      SELFSTAR_WHISPER_MODEL: ${SELFSTAR_WHISPER_MODEL:-}
+      SELFSTAR_MAX_DURATION_SECONDS: ${SELFSTAR_MAX_DURATION_SECONDS:-}
+      SELFSTAR_YOUTUBE_COOKIES_FILE: ${SELFSTAR_YOUTUBE_COOKIES_FILE:-}
+    volumes:
+      - selfstar-data:/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  selfstar-data:

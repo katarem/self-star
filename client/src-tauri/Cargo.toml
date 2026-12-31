@@ -1,0 +1,23 @@
+[package]
+name = "selfstar"
+description = "SelfStar karaoke"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "selfstar_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+selfstar-audio.workspace = true
+selfstar-engine.workspace = true
+serde.workspace = true
+tauri = { version = "2", features = [] }
+
+[lints]
+workspace = true

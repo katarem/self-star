@@ -1,5 +1,5 @@
 /** Bridge to the native audio engine written in Rust. */
-import { Channel, invoke } from "@tauri-apps/api/core";
+import { Channel, type InvokeArgs, invoke } from "@tauri-apps/api/core";
 import type { SongPackage } from "../api/types";
 
 export interface InputDevice {
@@ -49,6 +49,18 @@ function channelFor(onUpdate: OnUpdate): Channel<EngineUpdate> {
   return channel;
 }
 
+let lastCommand: Promise<unknown> = Promise.resolve();
+
+/**
+ * Runs the commands that open or close microphones strictly in order. The native side executes
+ * them in parallel, so a screen closing its capture could otherwise close that of the next one.
+ */
+function inOrder<T>(command: string, args?: InvokeArgs): Promise<T> {
+  const result = lastCommand.then(() => invoke<T>(command, args));
+  lastCommand = result.catch(() => {});
+  return result;
+}
+
 /**
  * On Android the web view is what asks for the microphone permission. Other systems ask by
  * themselves when the native engine opens the device.
@@ -67,7 +79,7 @@ export async function requestMicrophonePermission(): Promise<boolean> {
 export const listInputs = () => invoke<InputDevice[]>("list_inputs");
 
 export const startMonitor = (microphones: Microphone[], onUpdate: OnUpdate) =>
-  invoke<void>("start_monitor", { microphones, updates: channelFor(onUpdate) });
+  inOrder<void>("start_monitor", { microphones, updates: channelFor(onUpdate) });
 
 /** Returns who sings each line in turns mode; null for lines without notes. */
 export const startSession = (
@@ -88,13 +100,13 @@ export const startSession = (
 export const syncClock = (positionMs: number, playing: boolean) =>
   invoke<void>("sync_clock", { positionMs, playing });
 
-export const finishSession = () => invoke<PlayerResult[]>("finish_session");
+export const finishSession = () => inOrder<PlayerResult[]>("finish_session");
 
 export const startCalibration = (microphone: Microphone, onUpdate: OnUpdate) =>
-  invoke<void>("start_calibration", { microphone, updates: channelFor(onUpdate) });
+  inOrder<void>("start_calibration", { microphone, updates: channelFor(onUpdate) });
 
 /** Returns the measured latency, or null if the beeps were not heard. */
 export const finishCalibration = (beepsMs: number[]) =>
-  invoke<number | null>("finish_calibration", { beepsMs });
+  inOrder<number | null>("finish_calibration", { beepsMs });
 
-export const stopCapture = () => invoke<void>("stop_capture");
+export const stopCapture = () => inOrder<void>("stop_capture");

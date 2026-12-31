@@ -228,6 +228,7 @@ input[type="range"] {
 }
 .song-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 0.125rem;
   width: 100%;
@@ -432,7 +433,7 @@ input[type="range"] {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(rgb(4 18 26 / 62%), rgb(4 18 26 / 42%) 45%, rgb(4 18 26 / 88%));
+  background: linear-gradient(rgb(4 18 26 / 62%), rgb(4 18 26 / 55%) 45%, rgb(4 18 26 / 88%));
 }
 .stage-tap {
   position: absolute;

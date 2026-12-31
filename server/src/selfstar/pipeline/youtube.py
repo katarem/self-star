@@ -27,9 +27,9 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 def guess_metadata(title: str, channel: str) -> tuple[str, str]:
     """Guess (track, artist) from a video title such as "Artist - Song (Official Video)"."""
     clean = NOISE.sub("", title).strip() or title.strip()
-    parts = re.split(r"\s+[-\u2013\u2014]\s+", clean, maxsplit=1)
+    parts = re.split(r"\s+[-~\u2013\u2014]\s+", clean, maxsplit=1)
     if len(parts) == 2 and all(parts):
-        return parts[1].strip(" \"'“”"), parts[0].strip()
+        return re.sub(r"[\"\u201c\u201d]", "", parts[1]).strip(), parts[0].strip()
     artist = re.sub(r"(\s*-\s*Topic|VEVO)$", "", channel).strip()
     return clean, artist
 
@@ -54,7 +54,7 @@ class YouTube:
         return options | extra
 
     def search(self, query: str, limit: int) -> list[SearchResult]:
-        # Some entries are discarded (live streams, channels), so ask for a few more.
+        # Live streams, channels and long videos are discarded, so ask for a few more.
         try:
             with YoutubeDL(self._options(extract_flat=True)) as ydl:
                 info = ydl.extract_info(f"ytsearch{limit + 5}:{query}", download=False)
@@ -62,7 +62,8 @@ class YouTube:
             raise _to_pipeline_error(error) from error
         results = []
         for entry in info.get("entries", []):
-            if not entry.get("duration") or len(entry["id"]) != 11:
+            duration = entry.get("duration") or 0
+            if not 0 < duration <= self._settings.max_duration_s or len(entry["id"]) != 11:
                 continue
             channel = entry.get("channel") or entry.get("uploader") or ""
             track, artist = guess_metadata(entry["title"], channel)
@@ -73,7 +74,7 @@ class YouTube:
                     channel=channel,
                     track=track,
                     artist=artist,
-                    duration_ms=int(entry["duration"] * 1000),
+                    duration_ms=int(duration * 1000),
                     thumbnail_url=f"https://i.ytimg.com/vi/{entry['id']}/mqdefault.jpg",
                 )
             )

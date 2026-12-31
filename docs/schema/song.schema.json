@@ -1,0 +1,166 @@
+{
+  "$defs": {
+    "Line": {
+      "properties": {
+        "startMs": {
+          "minimum": 0,
+          "title": "Startms",
+          "type": "integer"
+        },
+        "endMs": {
+          "minimum": 0,
+          "title": "Endms",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "title": "Words",
+          "type": "array"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Note"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "startMs",
+        "endMs",
+        "text",
+        "words"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "Note": {
+      "properties": {
+        "startMs": {
+          "minimum": 0,
+          "title": "Startms",
+          "type": "integer"
+        },
+        "endMs": {
+          "minimum": 0,
+          "title": "Endms",
+          "type": "integer"
+        },
+        "midi": {
+          "maximum": 127,
+          "minimum": 0,
+          "title": "Midi",
+          "type": "integer"
+        },
+        "wordIndex": {
+          "minimum": 0,
+          "title": "Wordindex",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "startMs",
+        "endMs",
+        "midi",
+        "wordIndex"
+      ],
+      "title": "Note",
+      "type": "object"
+    },
+    "Word": {
+      "properties": {
+        "startMs": {
+          "minimum": 0,
+          "title": "Startms",
+          "type": "integer"
+        },
+        "endMs": {
+          "minimum": 0,
+          "title": "Endms",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "startMs",
+        "endMs",
+        "text"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "description": "Everything a client needs to run a song; served as song.json.",
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "default": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "artist": {
+      "title": "Artist",
+      "type": "string"
+    },
+    "durationMs": {
+      "title": "Durationms",
+      "type": "integer"
+    },
+    "language": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Language"
+    },
+    "lyricsSource": {
+      "enum": [
+        "lrclib",
+        "whisper",
+        "none"
+      ],
+      "title": "Lyricssource",
+      "type": "string"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "title": "Lines",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "artist",
+    "durationMs",
+    "lyricsSource",
+    "lines"
+  ],
+  "title": "SongPackage",
+  "type": "object"
+}

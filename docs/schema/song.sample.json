@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "abcdefghijk",
+  "title": "Tune",
+  "artist": "Band",
+  "durationMs": 4000,
+  "language": "en",
+  "lyricsSource": "lrclib",
+  "lines": [
+    {
+      "startMs": 500,
+      "endMs": 1500,
+      "text": "hello world",
+      "words": [
+        { "startMs": 500, "endMs": 1000, "text": "hello " },
+        { "startMs": 1000, "endMs": 1500, "text": "world" }
+      ],
+      "notes": [
+        { "startMs": 500, "endMs": 1000, "midi": 65, "wordIndex": 0 },
+        { "startMs": 1000, "endMs": 1450, "midi": 67, "wordIndex": 1 }
+      ]
+    }
+  ]
+}

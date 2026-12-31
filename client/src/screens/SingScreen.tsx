@@ -135,7 +135,9 @@ export function SingScreen({ api, song, game, onExit, onRestart, onResults }: Pr
         className="stage-tap"
         onClick={toggle}
         disabled={!karaoke.ready}
-        aria-label={playing ? t("sing.pause") : t("sing.resume")}
+        // A larger target for the pause button, which is the one exposed to assistive technology.
+        tabIndex={-1}
+        aria-hidden="true"
       />
 
       {game && (

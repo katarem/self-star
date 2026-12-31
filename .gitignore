@@ -1,0 +1,26 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.claude/
+
+# Server
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/data/
+/server/data/
+
+# Client
+node_modules/
+dist/
+target/
+*.keystore
+*.jks
+keystore.properties
+/client/src-tauri/gen/schemas/

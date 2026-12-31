@@ -1,0 +1,1 @@
+"""SelfStar karaoke server."""

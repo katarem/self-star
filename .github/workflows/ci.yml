@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  # Slow and expensive, so only for pull requests labelled "installers".
+  installers:
+    if: contains(github.event.pull_request.labels.*.name, 'installers')
+    uses: ./.github/workflows/installers.yml
+    with:
+      version: 0.0.1

@@ -1,0 +1,15 @@
+//! Pitch detection and scoring, without any hardware dependency.
+
+mod analyzer;
+mod calibration;
+mod clock;
+mod pitch;
+mod scoring;
+mod song;
+
+pub use analyzer::{ChannelAnalyzer, Frame, HOP_MS};
+pub use calibration::{LevelSample, estimate_latency};
+pub use clock::SongClock;
+pub use pitch::PitchDetector;
+pub use scoring::{Difficulty, GameSetup, PlayerResult, Session};
+pub use song::{Line, Note, Song};

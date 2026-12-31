@@ -1,0 +1,28 @@
+[workspace]
+members = ["crates/engine", "crates/audio", "src-tauri"]
+resolver = "2"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+
+[workspace.dependencies]
+selfstar-engine = { path = "crates/engine" }
+selfstar-audio = { path = "crates/audio" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Pitch detection must keep up with several microphones even in debug builds.
+[profile.dev.package.selfstar-engine]
+opt-level = 3
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

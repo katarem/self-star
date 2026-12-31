@@ -1,0 +1,91 @@
+[project]
+name = "selfstar"
+version = "0.0.0"
+description = "SelfStar karaoke server: YouTube import, vocal removal, synced lyrics and pitch notes"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.120",
+    "httpx>=0.28",
+    "numpy>=2,<2.5",
+    "pydantic>=2.10",
+    "uvicorn>=0.35",
+    "yt-dlp[default]>=2026.10.26",
+]
+
+# The AI stack is optional so that unit tests and linters run without downloading it.
+[project.optional-dependencies]
+cpu = [
+    "demucs==4.1.0",
+    "faster-whisper==1.2.1",
+    "soundfile>=0.13",
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "torchcrepe==0.0.24",
+]
+cu128 = [
+    "demucs==4.1.0",
+    "faster-whisper==1.2.1",
+    "soundfile>=0.13",
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "torchcrepe==0.0.24",
+]
+
+[project.scripts]
+selfstar = "selfstar.__main__:main"
+
+[dependency-groups]
+dev = ["mypy>=1.18", "pytest>=8", "ruff>=0.14"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv]
+# Without a floor the resolver settles on an old numba beta.
+constraint-dependencies = ["numba>=0.65"]
+conflicts = [[{ extra = "cpu" }, { extra = "cu128" }]]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cu128", extra = "cu128", marker = "sys_platform == 'linux'" },
+]
+torchaudio = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cu128", extra = "cu128", marker = "sys_platform == 'linux'" },
+]
+
+# "explicit" keeps the outdated mirrors of these indexes from shadowing PyPI packages.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["ctranslate2.*", "demucs.*", "faster_whisper.*", "soundfile.*", "torch.*", "torchcrepe.*", "yt_dlp.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

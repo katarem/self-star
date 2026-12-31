@@ -1,0 +1,24 @@
+name: Pull request title
+
+# Apart from CI so that editing the description does not run every check again.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Follows Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|chore|build|ci|perf)(\([a-z0-9-]+\))?!?: .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::Use 'type(scope): description', for example 'feat(client): add duets'"
+            exit 1
+          fi

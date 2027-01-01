@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 - 2027-01-01
+
+### Features
+
+- **client:** add replays, phone microphones and in-app updates (#6)
+
+### Bug fixes
+
+- **ci:** name the updater bundles the way Tauri 2 writes them (#7)
+
 ## 0.2.0 - 2027-01-01
 
 ### Features

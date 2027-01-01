@@ -5,6 +5,7 @@ import { loadPreferences, savePreferences } from "./preferences";
 import { ConnectScreen } from "./screens/ConnectScreen";
 import { CreateScreen } from "./screens/CreateScreen";
 import { LibraryScreen } from "./screens/LibraryScreen";
+import { PhoneMicScreen } from "./screens/PhoneMicScreen";
 import { ReplaysScreen, ReplayViewer } from "./screens/ReplayScreen";
 import { ResultsScreen } from "./screens/ResultsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
@@ -44,6 +45,8 @@ export function App() {
           onReplays={() => open({ name: "replays" })}
         />
       );
+    case "phone-mic":
+      return <PhoneMicScreen onBack={back} />;
     case "replays":
       return <ReplaysScreen onBack={back} onOpen={(id) => open({ name: "replay", id })} />;
     case "replay":
@@ -56,6 +59,7 @@ export function App() {
           server={server}
           onBack={back}
           onChangeServer={() => setChangingServer(true)}
+          onPhoneMic={() => open({ name: "phone-mic" })}
         />
       );
     case "setup":

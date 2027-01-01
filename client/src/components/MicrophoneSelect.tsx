@@ -9,6 +9,9 @@ interface Props {
   onChange: (key: string) => void;
 }
 
+/** Phones are listed with the id prefix that the desktop gives them. */
+const isPhone = (deviceId: string) => deviceId.startsWith("remote:");
+
 /** A full bar is a loud voice close to the microphone, around -10 dBFS. */
 const FULL_LEVEL = 0.3;
 
@@ -20,9 +23,11 @@ export function MicrophoneSelect({ label, options, value, level, onChange }: Pro
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map(({ key, device, channel }) => (
           <option key={key} value={key}>
-            {device.channels > 1
-              ? t("setup.channel", { name: device.name, channel: channel + 1 })
-              : device.name}
+            {isPhone(device.id)
+              ? t("remote.phone", { name: device.name })
+              : device.channels > 1
+                ? t("setup.channel", { name: device.name, channel: channel + 1 })
+                : device.name}
           </option>
         ))}
       </select>

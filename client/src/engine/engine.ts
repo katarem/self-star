@@ -116,6 +116,26 @@ export const finishSession = (meta: ReplayMeta) =>
 
 export const listReplays = () => invoke<ReplaySummary[]>("list_replays");
 
+/** Where phones reach this computer, and the code they must send to be let in. */
+export interface RemoteHost {
+  addresses: string[];
+  port: number;
+  code: string;
+}
+
+/** Starts accepting phones that want to be microphones. Safe to call more than once. */
+export const remoteHostStart = () => invoke<RemoteHost>("remote_host_start");
+
+/** Makes this phone send its microphone to the desktop at `address`. */
+export const startRelay = (
+  address: string,
+  code: string,
+  name: string,
+  microphone: Microphone,
+  onUpdate: OnUpdate,
+) =>
+  inOrder<void>("start_relay", { address, code, name, microphone, updates: channelFor(onUpdate) });
+
 /** Returns the replay document as JSON text. */
 export const loadReplay = (id: string) => invoke<string>("load_replay", { id });
 

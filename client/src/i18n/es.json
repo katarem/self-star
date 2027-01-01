@@ -157,5 +157,23 @@
     "hits": "{{hit}} notas acertadas",
     "drift": "Guía frente a música: mediana {{median}}, mayor diferencia {{max}}",
     "latency": "Latencia usada: {{ms}} ms"
+  },
+  "remote": {
+    "phone": "{{name}} (móvil)",
+    "hostTitle": "Móviles como micrófonos",
+    "hostHint": "Ábrelo en el ordenador y conecta cada móvil con la dirección y el código de abajo.",
+    "hostStart": "Aceptar móviles",
+    "addresses": "Dirección",
+    "noAddress": "No se ha encontrado una dirección de red",
+    "code": "Código",
+    "name": "Nombre de este móvil",
+    "address": "Dirección del ordenador (IP:puerto)",
+    "phoneTitle": "Usar este móvil como micrófono",
+    "phoneHint": "Introduce la dirección y el código que muestra el ordenador. El móvil envía entonces su voz al ordenador, donde cuenta como un micrófono más.",
+    "microphone": "Micrófono del móvil",
+    "start": "Enviar mi voz",
+    "stop": "Dejar de enviar",
+    "sending": "Enviando tu voz al ordenador.",
+    "openPhoneMic": "Usar este móvil como micrófono"
   }
 }

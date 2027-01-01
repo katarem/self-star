@@ -1,5 +1,6 @@
 //! Connects the captured microphones with the song clock and the running game.
 
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -8,6 +9,8 @@ use selfstar_audio::{Capture, CaptureEvent, Microphone};
 use selfstar_engine::{Frame, HOP_MS, LevelSample, Session, SongClock};
 use serde::Serialize;
 use tauri::ipc::Channel;
+
+use crate::remote::{DEVICE_PREFIX, Hub};
 
 const UPDATE_INTERVAL: Duration = Duration::from_millis(33);
 
@@ -20,6 +23,8 @@ pub enum Mode {
     Calibration(Vec<LevelSample>),
     /// Pitch of every voiced frame, before any correction.
     PitchCalibration(Vec<f32>),
+    /// Sends every pitch frame to the desktop that this phone is the microphone of.
+    Relay(Sender<Frame>),
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -47,14 +52,35 @@ struct Shared {
 }
 
 struct Running {
-    /// Kept only to hold the devices open.
-    _capture: Capture,
+    /// Kept only to hold the devices open. Absent when every microphone is a phone.
+    _capture: Option<Capture>,
     shared: Arc<Mutex<Shared>>,
 }
 
 #[derive(Default)]
 pub struct Engine {
     running: Mutex<Option<Running>>,
+    /// Phones that send their pitch to this machine.
+    pub remote: Hub,
+}
+
+/// Splits the microphones into the local devices and the phones, keeping the index of each in
+/// the list that the session sees.
+fn split_microphones(
+    microphones: &[Microphone],
+) -> (Vec<Microphone>, Vec<usize>, Vec<(String, usize)>) {
+    let mut local = Vec::new();
+    let mut local_indices = Vec::new();
+    let mut phones = Vec::new();
+    for (index, microphone) in microphones.iter().enumerate() {
+        if microphone.device_id.starts_with(DEVICE_PREFIX) {
+            phones.push((microphone.device_id.clone(), index));
+        } else {
+            local.push(microphone.clone());
+            local_indices.push(index);
+        }
+    }
+    (local, local_indices, phones)
 }
 
 impl Engine {
@@ -69,7 +95,9 @@ impl Engine {
         let mut running = lock(&self.running);
         // Close the devices first: some systems do not allow opening them twice.
         *running = None;
+        self.remote.detach();
 
+        let (local, local_indices, phones) = split_microphones(microphones);
         let shared = Arc::new(Mutex::new(Shared {
             mode,
             clock: SongClock::new(Instant::now()),
@@ -77,11 +105,47 @@ impl Engine {
             microphones: vec![MicrophoneState::default(); microphones.len()],
             error: None,
         }));
-        let capture = Capture::start(microphones, {
+        let capture = if local.is_empty() {
+            None
+        } else {
+            Some(
+                Capture::start(&local, {
+                    let shared = Arc::clone(&shared);
+                    move |event| {
+                        // Local devices are numbered among the microphones of the session.
+                        let event = match event {
+                            CaptureEvent::Frame {
+                                microphone,
+                                frame,
+                                captured,
+                            } => match local_indices.get(microphone) {
+                                Some(&index) => CaptureEvent::Frame {
+                                    microphone: index,
+                                    frame,
+                                    captured,
+                                },
+                                None => return,
+                            },
+                            other => other,
+                        };
+                        lock(&shared).handle(event);
+                    }
+                })
+                .map_err(|error| error.to_string())?,
+            )
+        };
+        self.remote.attach({
             let shared = Arc::clone(&shared);
-            move |event| lock(&shared).handle(event)
-        })
-        .map_err(|error| error.to_string())?;
+            Box::new(move |device, frame| {
+                if let Some((_, index)) = phones.iter().find(|(id, _)| id == device) {
+                    lock(&shared).handle(CaptureEvent::Frame {
+                        microphone: *index,
+                        frame,
+                        captured: Instant::now(),
+                    });
+                }
+            })
+        });
 
         let observed = Arc::downgrade(&shared);
         thread::spawn(move || send_updates(&observed, &updates));
@@ -96,6 +160,7 @@ impl Engine {
     pub fn stop(&self) -> Mode {
         // Held until the devices are closed, so that a new capture never finds them busy.
         let mut slot = lock(&self.running);
+        self.remote.detach();
         let Some(running) = slot.take() else {
             return Mode::default();
         };
@@ -144,6 +209,11 @@ impl Shared {
                 session.record_frame(microphone, position_ms, frame.level, frame.midi, on_pitch);
             }
             (Mode::PitchCalibration(midis), _) => midis.extend(frame.midi),
+            (Mode::Relay(sender), _) => {
+                if sender.send(frame).is_err() {
+                    self.error = Some("the connection to the desktop was lost".to_owned());
+                }
+            }
             (Mode::Calibration(samples), Some(position_ms)) => samples.push(LevelSample {
                 position_ms,
                 level: frame.level,

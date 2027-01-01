@@ -4,6 +4,7 @@ import type { ServerConfig } from "../api/client";
 import { Choice } from "../components/Choice";
 import { Header } from "../components/Header";
 import { MicrophoneSelect } from "../components/MicrophoneSelect";
+import { PhoneHostPanel } from "../components/PhoneHostPanel";
 import { Slider } from "../components/Slider";
 import {
   finishCalibration,
@@ -28,9 +29,10 @@ interface Props {
   server: ServerConfig;
   onBack: () => void;
   onChangeServer: () => void;
+  onPhoneMic: () => void;
 }
 
-export function SettingsScreen({ server, onBack, onChangeServer }: Props) {
+export function SettingsScreen({ server, onBack, onChangeServer, onPhoneMic }: Props) {
   const { t, i18n } = useTranslation();
   const [latency, setLatency] = useState(() => loadPreferences().latencyMs);
   const [pitchOffsets, setPitchOffsets] = useState(() => loadPreferences().pitchOffsets);
@@ -53,6 +55,12 @@ export function SettingsScreen({ server, onBack, onChangeServer }: Props) {
   return (
     <main className="screen narrow">
       <Header title={t("settings.title")} onBack={onBack} />
+      <PhoneHostPanel />
+      <div className="row">
+        <button type="button" onClick={onPhoneMic}>
+          {t("remote.openPhoneMic")}
+        </button>
+      </div>
       <Choice
         legend={t("settings.language")}
         name="language"

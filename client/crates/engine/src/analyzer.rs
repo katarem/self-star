@@ -1,5 +1,7 @@
 //! Turns the raw samples of one microphone channel into pitch frames.
 
+use serde::{Deserialize, Serialize};
+
 use crate::PitchDetector;
 
 pub const HOP_MS: f64 = 10.0;
@@ -8,7 +10,7 @@ const TARGET_RATE: u32 = 24_000;
 /// Quieter input (about -46 dBFS) is treated as silence, which also hides distant speakers.
 const MIN_RMS: f32 = 0.005;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Frame {
     /// Root mean square of the window, from 0 to 1.
     pub level: f32,

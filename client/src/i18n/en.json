@@ -157,5 +157,23 @@
     "hits": "{{hit}} notes hit",
     "drift": "Guide against music: median {{median}}, largest gap {{max}}",
     "latency": "Latency used: {{ms}} ms"
+  },
+  "remote": {
+    "phone": "{{name}} (phone)",
+    "hostTitle": "Phones as microphones",
+    "hostHint": "Open this on the computer, then connect each phone with the address and code below.",
+    "hostStart": "Accept phones",
+    "addresses": "Address",
+    "noAddress": "No network address found",
+    "code": "Code",
+    "name": "Name of this phone",
+    "address": "Computer address (IP:port)",
+    "phoneTitle": "Use this phone as a microphone",
+    "phoneHint": "Enter the address and code that the computer shows. The phone then sends its voice to the computer, where it counts as one more microphone.",
+    "microphone": "Phone microphone",
+    "start": "Send my voice",
+    "stop": "Stop sending",
+    "sending": "Sending your voice to the computer.",
+    "openPhoneMic": "Use this phone as a microphone"
   }
 }

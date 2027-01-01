@@ -14,6 +14,7 @@ export type Screen =
   | { name: "create" }
   | { name: "settings" }
   | { name: "replays" }
+  | { name: "phone-mic" }
   | { name: "replay"; id: string }
   | { name: "setup"; song: Song }
   | { name: "sing"; song: Song; game: Game | null }

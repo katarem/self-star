@@ -1,9 +1,11 @@
 //! Native side of the client: exposes the audio engine to the user interface.
 
 mod engine;
+mod remote;
 mod replays;
 
 use engine::{Engine, EngineUpdate, Mode};
+use remote::HostInfo;
 use replays::{ReplayMeta, ReplaySummary};
 use selfstar_audio::{InputDevice, Microphone};
 use selfstar_engine::{GameSetup, PlayerResult, Session, Song};
@@ -12,9 +14,40 @@ use tauri::{AppHandle, State};
 
 type CommandResult<T> = Result<T, String>;
 
+/// Local devices, then the phones that are connected as microphones.
 #[tauri::command(async)]
-fn list_inputs() -> CommandResult<Vec<InputDevice>> {
-    selfstar_audio::list_inputs().map_err(|error| error.to_string())
+fn list_inputs(engine: State<Engine>) -> CommandResult<Vec<InputDevice>> {
+    let mut inputs = selfstar_audio::list_inputs().map_err(|error| error.to_string())?;
+    inputs.extend(engine.remote.phones().into_iter().map(|name| InputDevice {
+        id: format!("{}{name}", remote::DEVICE_PREFIX),
+        name,
+        channels: 1,
+        is_default: false,
+    }));
+    Ok(inputs)
+}
+
+/// Starts accepting phones and returns the address and code they need.
+#[tauri::command(async)]
+fn remote_host_start(engine: State<Engine>) -> CommandResult<HostInfo> {
+    engine.remote.listen(remote::DEFAULT_PORT)
+}
+
+/// Makes this phone a microphone of the desktop at `address`.
+#[tauri::command(async)]
+fn start_relay(
+    engine: State<Engine>,
+    address: String,
+    code: String,
+    name: String,
+    microphone: Microphone,
+    updates: Channel<EngineUpdate>,
+) -> CommandResult<()> {
+    let stream = remote::connect(&address, &code, &name)?;
+    let (frames, receiver) = std::sync::mpsc::channel();
+    engine.start(Mode::Relay(frames), &[microphone], 0.0, updates)?;
+    remote::forward(stream, receiver);
+    Ok(())
 }
 
 #[tauri::command(async)]
@@ -144,6 +177,8 @@ pub fn run() {
             stop_capture,
             list_replays,
             load_replay,
+            remote_host_start,
+            start_relay,
         ])
         .run(tauri::generate_context!())
         .expect("the application failed to start");

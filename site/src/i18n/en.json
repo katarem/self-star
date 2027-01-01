@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "title": "SelfStar: karaoke from your own server",
+    "description": "Download SelfStar, the self-hosted karaoke with scoring for up to four singers. Android, Windows, macOS and Linux."
+  },
+  "nav": { "otherLanguage": "Español", "source": "Source code" },
+  "hero": {
+    "title": "Karaoke night, on your own server",
+    "lead": "Pick a song on YouTube. Your computer removes the voice and times the lyrics, and you sing it for points with up to three friends.",
+    "download": "Download SelfStar",
+    "downloadFor": "Download for {platform}",
+    "version": "Version {version}, free",
+    "ios": "There is no iPhone or iPad app yet.",
+    "lyricLines": ["Turn it up and take the mic", "every note you land will light"],
+    "stage": "A sung line lighting up the notes of the song, for two players"
+  },
+  "download": {
+    "title": "Get the app",
+    "lead": "Install it on the devices you want to sing on.",
+    "action": "Download",
+    "megabytes": "{size} MB",
+    "allVersions": "All versions and checksums",
+    "platforms": { "android": "Android", "windows": "Windows", "macos": "macOS", "linux": "Linux" },
+    "notes": {
+      ".apk": "Android 8 or later. Allow installing from this source when asked.",
+      ".msi": "Not signed: choose “More info”, then “Run anyway”.",
+      ".dmg": "Not signed: allow it in System Settings, under Privacy & Security.",
+      ".AppImage": "Any distribution. Make the file executable and open it.",
+      ".deb": "Debian, Ubuntu and derivatives."
+    }
+  },
+  "server": {
+    "title": "Start your server",
+    "lead": "The app needs it to create songs. It runs with Docker on a computer at home.",
+    "steps": {
+      "file": "Download the file for your computer into an empty folder.",
+      "run": "Open a terminal in that folder and start it.",
+      "connect": "Open SelfStar and type the address of that computer, for example 192.168.1.20:8000."
+    },
+    "gpu": "With an NVIDIA graphics card",
+    "cpu": "Without one (songs take longer)",
+    "gpuNote": "The NVIDIA card also needs the NVIDIA Container Toolkit.",
+    "firstSong": "The first song takes longer while the models are downloaded."
+  },
+  "features": {
+    "title": "What happens on stage",
+    "items": {
+      "pitch": { "name": "Scored by pitch", "text": "In any octave, with three difficulties." },
+      "players": {
+        "name": "Up to four singers",
+        "text": "One microphone each, or one passed around."
+      },
+      "lyrics": {
+        "name": "Lyrics word by word",
+        "text": "Timed to the song, over the original video."
+      },
+      "library": {
+        "name": "Your own library",
+        "text": "Every song you create stays ready to sing."
+      }
+    }
+  },
+  "legal": "SelfStar is meant for personal use at home. Downloading videos may be against YouTube's terms of service, and songs are protected by copyright: you are responsible for what you import."
+}

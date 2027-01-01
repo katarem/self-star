@@ -1,0 +1,178 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import { type Locale, messages } from "../i18n";
+import { assetUrl, pickDownloads } from "../lib/downloads";
+import { latestRelease, REPOSITORY_URL } from "../lib/release";
+import "../styles.css";
+import Stage from "./Stage.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = messages[locale];
+const release = await latestRelease();
+const downloads = pickDownloads(release);
+const version = release.tag_name.replace(/^v/, "");
+const root = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const paths: Record<Locale, string> = { en: root, es: `${root}es/` };
+const otherLocale: Locale = locale === "en" ? "es" : "en";
+const composeFiles = [
+  { label: text.server.gpu, file: "compose.yaml", command: "docker compose up -d" },
+  {
+    label: text.server.cpu,
+    file: "compose.cpu.yaml",
+    command: "docker compose -f compose.cpu.yaml up -d",
+  },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>{text.meta.title}</title>
+    <meta name="description" content={text.meta.description} />
+    <meta property="og:title" content={text.meta.title} />
+    <meta property="og:description" content={text.meta.description} />
+    <link rel="icon" type="image/svg+xml" href={`${root}icon.svg`} />
+    <link rel="canonical" href={new URL(paths[locale], Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(paths.en, Astro.site)} />
+    <link rel="alternate" hreflang="es" href={new URL(paths.es, Astro.site)} />
+  </head>
+  <body>
+    <header class="wrap bar">
+      <span class="brand"><img src={`${root}icon.svg`} alt="" width="36" height="36" />SelfStar</span>
+      <nav>
+        <a href={paths[otherLocale]} lang={otherLocale}>{text.nav.otherLanguage}</a>
+        <a href={REPOSITORY_URL}>{text.nav.source}</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="wrap hero">
+        <h1>{text.hero.title}</h1>
+        <p class="lead">{text.hero.lead}</p>
+        <div class="cta">
+          <a class="button" id="main-download" href="#download">{text.hero.download}</a>
+          <span class="muted">{text.hero.version.replace("{version}", version)}</span>
+        </div>
+        <p class="muted" id="ios-note" hidden>{text.hero.ios}</p>
+        <Stage
+          label={text.hero.stage}
+          lines={[text.hero.lyricLines[0] ?? "", text.hero.lyricLines[1] ?? ""]}
+        />
+      </section>
+
+      <section class="wrap split" id="download">
+        <div>
+          <h2>{text.download.title}</h2>
+          <p class="muted">{text.download.lead}</p>
+        </div>
+        <div>
+          <ul class="rows">
+            {
+              downloads.map(({ platform, extension, url, megabytes }) => (
+                <li data-platform={platform}>
+                  <div>
+                    <h3>
+                      {text.download.platforms[platform]} <span class="muted">{extension}</span>
+                    </h3>
+                    <p class="muted">{text.download.notes[extension as keyof typeof text.download.notes]}</p>
+                  </div>
+                  <span class="size muted">
+                    {text.download.megabytes.replace("{size}", String(megabytes))}
+                  </span>
+                  <a
+                    class="button quiet"
+                    href={url}
+                    aria-label={`${text.download.action} ${text.download.platforms[platform]} ${extension}`}
+                  >
+                    {text.download.action}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="after"><a href={`${REPOSITORY_URL}/releases`}>{text.download.allVersions}</a></p>
+        </div>
+      </section>
+
+      <section class="wrap split">
+        <div>
+          <h2>{text.server.title}</h2>
+          <p class="muted">{text.server.lead}</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <p>{text.server.steps.file}</p>
+            {
+              composeFiles.map(({ label, file }) => (
+                <p>
+                  <a href={assetUrl(release, file)}>{file}</a> <span class="muted">{label}</span>
+                </p>
+              ))
+            }
+          </li>
+          <li>
+            <p>{text.server.steps.run}</p>
+            {
+              composeFiles.map(({ label, command }) => (
+                <>
+                  <p class="muted">{label}</p>
+                  <pre><code>{command}</code></pre>
+                </>
+              ))
+            }
+            <p class="muted">{text.server.gpuNote} {text.server.firstSong}</p>
+          </li>
+          <li><p>{text.server.steps.connect}</p></li>
+        </ol>
+      </section>
+
+      <section class="wrap split">
+        <h2>{text.features.title}</h2>
+        <dl class="features">
+          {
+            Object.values(text.features.items).map(({ name, text: detail }) => (
+              <div>
+                <dt>{name}</dt>
+                <dd class="muted">{detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </main>
+
+    <footer class="wrap muted">
+      <p>{text.legal}</p>
+    </footer>
+
+    <script define:vars={{ template: text.hero.downloadFor, platforms: text.download.platforms }}>
+      // Points the main button to the installer of the visitor's system.
+      const agent = navigator.userAgent;
+      const isApple = /iPhone|iPad|iPod/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
+      if (isApple) {
+        document.getElementById("ios-note").hidden = false;
+      } else {
+        const platform = [
+          ["android", /Android/],
+          ["windows", /Windows/],
+          ["macos", /Mac OS X/],
+          ["linux", /Linux/],
+        ].find(([, pattern]) => pattern.test(agent))?.[0];
+        const row = document.querySelector(`[data-platform="${platform}"]`);
+        if (row) {
+          const button = document.getElementById("main-download");
+          button.textContent = template.replace("{platform}", platforms[platform]);
+          button.href = row.querySelector("a").href;
+          row.classList.add("yours");
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -88,8 +88,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      # The build reads the latest release from the GitHub API.
-      - run: pnpm build
+      # The build reads the latest release, so it only runs on pull requests: an incomplete
+      # release must not block the next one.
+      - if: github.event_name == 'pull_request'
+        run: pnpm build
         env:
           GITHUB_TOKEN: ${{ github.token }}
 

@@ -4,6 +4,8 @@ Self-hosted karaoke. Search for a song on YouTube, let your server remove the vo
 lyrics, and sing it from your computer or Android device, with SingStar-like scoring for up to four
 players.
 
+**Download it from [katarem.github.io/self-star](https://katarem.github.io/self-star/).**
+
 ## Features
 
 - **Create songs** from a YouTube search inside the app.
@@ -29,9 +31,6 @@ data volume. `curl http://localhost:8000/api/health` tells whether it is using `
 
 Copy `.env.example` to `.env` to change the settings. If the server can be reached from outside your
 home, set `SELFSTAR_ACCESS_TOKEN` and put it behind a reverse proxy with HTTPS.
-
-The images are private while the repository is: run `docker login ghcr.io` with a token that has the
-`read:packages` permission, or add `--build` to build them yourself.
 
 ### If YouTube asks to confirm that you are not a bot
 
@@ -72,6 +71,7 @@ Privacy & Security*.
 | `client/src-tauri/` | Desktop and Android shell (Tauri) |
 | `client/crates/engine/` | Pitch detection and scoring, free of hardware |
 | `client/crates/audio/` | Microphone capture |
+| `site/` | Download page, published on GitHub Pages (Astro) |
 | `docs/` | Decisions and song format |
 
 ```bash
@@ -82,6 +82,10 @@ uv run --extra cpu pytest
 cd client
 pnpm install && pnpm tauri dev
 pnpm lint && pnpm test && cargo test --workspace
+
+cd site
+pnpm install && pnpm dev                                # http://localhost:4321/self-star/
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
 Merging to `main` publishes a release if there is any `feat`, `fix` or `perf` commit. Add the

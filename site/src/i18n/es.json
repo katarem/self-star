@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "SelfStar: karaoke desde tu propio servidor",
+    "description": "Descarga SelfStar, el karaoke autoalojado con puntuación para hasta cuatro cantantes. Android, Windows, macOS y Linux."
+  },
+  "nav": { "otherLanguage": "English", "source": "Código fuente" },
+  "hero": {
+    "title": "Noche de karaoke, en tu propio servidor",
+    "lead": "Elige una canción en YouTube. Tu ordenador le quita la voz y sincroniza la letra, y tú la cantas por puntos con hasta tres amigos.",
+    "download": "Descargar SelfStar",
+    "downloadFor": "Descargar para {platform}",
+    "version": "Versión {version}, gratis",
+    "ios": "Todavía no hay app para iPhone ni iPad.",
+    "lyricLines": ["Sube el volumen, coge el micro", "cada nota que claves brillará"],
+    "stage": "Una frase cantada que va iluminando las notas de la canción, para dos jugadores"
+  },
+  "download": {
+    "title": "Consigue la app",
+    "lead": "Instálala en los dispositivos en los que quieras cantar.",
+    "action": "Descargar",
+    "megabytes": "{size} MB",
+    "allVersions": "Todas las versiones y sumas de verificación",
+    "platforms": { "android": "Android", "windows": "Windows", "macos": "macOS", "linux": "Linux" },
+    "notes": {
+      ".apk": "Android 8 o posterior. Permite instalar desde este origen cuando lo pida.",
+      ".msi": "Sin firma: pulsa «Más información» y «Ejecutar de todas formas».",
+      ".dmg": "Sin firma: permítela en Ajustes del Sistema, en Privacidad y seguridad.",
+      ".AppImage": "PC de 64 bits con una distribución de 2022 o posterior. Dale permiso de ejecución y ábrelo.",
+      ".deb": "PC de 64 bits con Ubuntu 22.04, Debian 12 o posterior."
+    }
+  },
+  "server": {
+    "title": "Arranca tu servidor",
+    "lead": "La app lo necesita para crear canciones. Funciona con Docker en un ordenador de casa.",
+    "steps": {
+      "file": "Descarga en una carpeta vacía el fichero que corresponda a tu ordenador.",
+      "run": "Abre una terminal en esa carpeta y arráncalo.",
+      "connect": "Abre SelfStar y escribe la dirección de ese ordenador, por ejemplo 192.168.1.20:8000."
+    },
+    "gpu": "Con tarjeta gráfica NVIDIA",
+    "cpu": "Sin ella (las canciones tardan más)",
+    "gpuNote": "La tarjeta NVIDIA necesita además el NVIDIA Container Toolkit.",
+    "firstSong": "La primera canción tarda más porque se descargan los modelos."
+  },
+  "features": {
+    "title": "Lo que pasa en el escenario",
+    "items": {
+      "pitch": {
+        "name": "Puntúa la afinación",
+        "text": "En cualquier octava, con tres dificultades."
+      },
+      "players": {
+        "name": "Hasta cuatro cantantes",
+        "text": "Un micrófono cada uno, o uno por turnos."
+      },
+      "lyrics": {
+        "name": "Letra palabra a palabra",
+        "text": "Sincronizada, sobre el vídeo original."
+      },
+      "library": {
+        "name": "Tu propia biblioteca",
+        "text": "Cada canción que creas queda lista para cantar."
+      }
+    }
+  },
+  "legal": "SelfStar está pensado para uso personal en casa. Descargar vídeos puede ir contra las condiciones de YouTube y las canciones tienen derechos de autor: eres responsable de lo que importas."
+}

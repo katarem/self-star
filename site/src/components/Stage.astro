@@ -1,0 +1,141 @@
+---
+interface Props {
+  label: string;
+  lines: [string, string];
+}
+
+const { label, lines } = Astro.props;
+
+// The melody as [start %, length %, row], on a grid of eight rows. The gap splits the two lines.
+const melody = [
+  [1, 9, 5],
+  [12, 8, 4],
+  [22, 13, 2],
+  [37, 9, 3],
+  [52, 8, 5],
+  [62, 9, 4],
+  [73, 7, 2],
+  [82, 17, 1],
+] as const;
+// How many rows away from each note each player sang.
+const players = [
+  { name: "one", offsets: [0, 0, 0, 1, 0, 0, 0, 0] },
+  { name: "two", offsets: [1, 0, 0, 0, 0, -1, 0, 0] },
+];
+const place = (start: number, length: number, row: number) =>
+  `left:${start}%;width:${length}%;top:${row * 12.5}%`;
+---
+
+<figure class="stage" role="img" aria-label={label}>
+  {
+    players.map(({ name, offsets }) => (
+      <div class="lanes">
+        {melody.map(([start, length, row]) => (
+          <span class="note" style={place(start, length, row)} />
+        ))}
+        <div class={`voice ${name}`}>
+          {melody.map(([start, length, row], note) => (
+            <span class="note" style={place(start, length, row + (offsets[note] ?? 0))} />
+          ))}
+        </div>
+      </div>
+    ))
+  }
+  <figcaption>
+    <span class="line first">{lines[0]}</span>
+    <span class="line second">{lines[1]}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .stage {
+    --phrase: 11s;
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+  }
+  .lanes {
+    position: relative;
+    height: clamp(6rem, 17vw, 10rem);
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(12.5% - 1px),
+      rgb(169 192 201 / 12%) calc(12.5% - 1px) 12.5%
+    );
+  }
+  .note {
+    position: absolute;
+    height: 12.5%;
+    border-radius: 99px;
+    background: var(--stage-line);
+  }
+  .voice {
+    position: absolute;
+    inset: 0;
+    animation: sing var(--phrase) linear infinite;
+  }
+  .one .note {
+    background: var(--accent);
+  }
+  .two .note {
+    background: var(--second);
+  }
+  figcaption {
+    display: grid;
+    gap: 0.25rem;
+    font-size: clamp(1.25rem, 4vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .line {
+    width: fit-content;
+    background: linear-gradient(90deg, var(--paper) 50%, var(--muted) 50%) 0 0 / 200% 100%;
+    background-clip: text;
+    color: transparent;
+  }
+  .first {
+    animation: read-first var(--phrase) linear infinite;
+  }
+  .second {
+    animation: read-second var(--phrase) linear infinite;
+  }
+  /* The voice and both lines share one clock: the song ends at 90% and stays lit until it restarts. */
+  @keyframes sing {
+    0% {
+      clip-path: inset(0 100% 0 0);
+    }
+    90%,
+    100% {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes read-first {
+    0% {
+      background-position: 100% 0;
+    }
+    41%,
+    100% {
+      background-position: 0 0;
+    }
+  }
+  @keyframes read-second {
+    0%,
+    47% {
+      background-position: 100% 0;
+    }
+    90%,
+    100% {
+      background-position: 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .voice,
+    .line {
+      animation: none;
+    }
+    .line {
+      background-position: 0 0;
+    }
+  }
+</style>

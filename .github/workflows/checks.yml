@@ -68,6 +68,33 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  site:
+    name: Website
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: site/.nvmrc
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      # The build reads the latest release, so it only runs on pull requests: an incomplete
+      # release must not block the next one.
+      - if: github.event_name == 'pull_request'
+        run: pnpm build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   native:
     name: Client engine
     runs-on: ubuntu-24.04

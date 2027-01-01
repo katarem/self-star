@@ -1,7 +1,10 @@
 //! SingStar-like scoring: time spent on pitch, ignoring the octave, plus a bonus per line.
 
+use std::time::Instant;
+
 use serde::{Deserialize, Serialize};
 
+use crate::recorder::{FrameSample, Recorder};
 use crate::{Line, Song};
 
 const NOTE_POINTS: f64 = 9000.0;
@@ -27,7 +30,7 @@ impl Difficulty {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameSetup {
     pub players: usize,
@@ -58,6 +61,7 @@ pub struct Session {
     singers: Vec<Option<usize>>,
     /// Milliseconds on pitch by player, line and note.
     hits: Vec<Vec<Vec<f64>>>,
+    recorder: Recorder,
 }
 
 impl Session {
@@ -86,7 +90,51 @@ impl Session {
             setup: GameSetup { players, ..setup },
             singers,
             hits: vec![empty; players],
+            recorder: Recorder::new(Instant::now()),
         }
+    }
+
+    pub fn setup(&self) -> &GameSetup {
+        &self.setup
+    }
+
+    pub fn recorder(&self) -> &Recorder {
+        &self.recorder
+    }
+
+    /// Keeps a microphone sample for the replay. Call it for every sample, voiced or not.
+    pub fn record_frame(
+        &mut self,
+        microphone: usize,
+        position_ms: f64,
+        level: f32,
+        midi: Option<f32>,
+        on_pitch: bool,
+    ) {
+        let (line, note) = match self.note_at(position_ms) {
+            Some((line, note)) => (Some(line), Some(note)),
+            None => (None, None),
+        };
+        self.recorder.push_frame(FrameSample {
+            position_ms,
+            microphone,
+            level,
+            midi,
+            on_pitch,
+            line,
+            note,
+        });
+    }
+
+    /// Keeps a clock update for the replay, with the positions of the music and the guide.
+    pub fn record_clock(
+        &mut self,
+        at: Instant,
+        music_ms: f64,
+        guide_ms: Option<f64>,
+        playing: bool,
+    ) {
+        self.recorder.push_clock(at, music_ms, guide_ms, playing);
     }
 
     /// Singer of each line in turns mode, `None` for lines that nobody has to sing.

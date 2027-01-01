@@ -40,7 +40,8 @@
     "noMatches": "No song matches “{{query}}”.",
     "sing": "Sing {{title}}",
     "remove": "Delete {{title}}",
-    "confirmRemove": "Delete “{{title}}” from the server?"
+    "confirmRemove": "Delete “{{title}}” from the server?",
+    "replays": "Replays"
   },
   "status": {
     "queued": "Queued",
@@ -145,5 +146,42 @@
     "pitchSinger": "Singer",
     "pitchNeedName": "Write the singer's name to calibrate.",
     "notHeard": "The beeps were not heard. Turn the volume up, bring the microphone closer to the speaker and don't use headphones."
+  },
+  "replay": {
+    "title": "Replays",
+    "empty": "No replays yet. Finish a song with a game and it will be saved here.",
+    "loading": "Loading the replay…",
+    "position": "Position in the song",
+    "legend": "Bars: notes to sing. Dots: your voice, coloured when on pitch and red when off pitch.",
+    "onsetLag": "First note on pitch: {{ms}} after the start",
+    "hits": "{{hit}} notes hit",
+    "drift": "Guide against music: median {{median}}, largest gap {{max}}",
+    "latency": "Latency used: {{ms}} ms"
+  },
+  "remote": {
+    "phone": "{{name}} (phone)",
+    "hostTitle": "Phones as microphones",
+    "hostHint": "Open this on the computer, then connect each phone with the address and code below.",
+    "hostStart": "Accept phones",
+    "addresses": "Address",
+    "noAddress": "No network address found",
+    "code": "Code",
+    "name": "Name of this phone",
+    "address": "Computer address (IP:port)",
+    "phoneTitle": "Use this phone as a microphone",
+    "phoneHint": "Enter the address and code that the computer shows. The phone then sends its voice to the computer, where it counts as one more microphone.",
+    "microphone": "Phone microphone",
+    "start": "Send my voice",
+    "stop": "Stop sending",
+    "sending": "Sending your voice to the computer.",
+    "openPhoneMic": "Use this phone as a microphone"
+  },
+  "update": {
+    "check": "Check for updates",
+    "checking": "Checking for updates…",
+    "current": "You have the latest version ({{version}}).",
+    "available": "Version {{version}} is available.",
+    "install": "Update now",
+    "installing": "Installing {{version}}…"
   }
 }

@@ -40,7 +40,8 @@
     "noMatches": "Ninguna canción coincide con «{{query}}».",
     "sing": "Cantar {{title}}",
     "remove": "Borrar {{title}}",
-    "confirmRemove": "¿Borrar «{{title}}» del servidor?"
+    "confirmRemove": "¿Borrar «{{title}}» del servidor?",
+    "replays": "Repeticiones"
   },
   "status": {
     "queued": "En cola",
@@ -145,5 +146,42 @@
     "pitchSinger": "Cantante",
     "pitchNeedName": "Escribe el nombre del cantante para calibrar.",
     "notHeard": "No se han oído los pitidos. Sube el volumen, acerca el micrófono al altavoz y no uses auriculares."
+  },
+  "replay": {
+    "title": "Repeticiones",
+    "empty": "Todavía no hay repeticiones. Al terminar una canción con partida se guardará aquí.",
+    "loading": "Cargando la repetición…",
+    "position": "Posición en la canción",
+    "legend": "Barras: notas a cantar. Puntos: tu voz, de color cuando está afinada y rojos cuando no.",
+    "onsetLag": "Primera nota afinada: {{ms}} tras el inicio",
+    "hits": "{{hit}} notas acertadas",
+    "drift": "Guía frente a música: mediana {{median}}, mayor diferencia {{max}}",
+    "latency": "Latencia usada: {{ms}} ms"
+  },
+  "remote": {
+    "phone": "{{name}} (móvil)",
+    "hostTitle": "Móviles como micrófonos",
+    "hostHint": "Ábrelo en el ordenador y conecta cada móvil con la dirección y el código de abajo.",
+    "hostStart": "Aceptar móviles",
+    "addresses": "Dirección",
+    "noAddress": "No se ha encontrado una dirección de red",
+    "code": "Código",
+    "name": "Nombre de este móvil",
+    "address": "Dirección del ordenador (IP:puerto)",
+    "phoneTitle": "Usar este móvil como micrófono",
+    "phoneHint": "Introduce la dirección y el código que muestra el ordenador. El móvil envía entonces su voz al ordenador, donde cuenta como un micrófono más.",
+    "microphone": "Micrófono del móvil",
+    "start": "Enviar mi voz",
+    "stop": "Dejar de enviar",
+    "sending": "Enviando tu voz al ordenador.",
+    "openPhoneMic": "Usar este móvil como micrófono"
+  },
+  "update": {
+    "check": "Buscar actualizaciones",
+    "checking": "Buscando actualizaciones…",
+    "current": "Tienes la última versión ({{version}}).",
+    "available": "Hay una versión nueva: {{version}}.",
+    "install": "Actualizar ahora",
+    "installing": "Instalando {{version}}…"
   }
 }

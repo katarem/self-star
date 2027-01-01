@@ -4,7 +4,9 @@ import type { ServerConfig } from "../api/client";
 import { Choice } from "../components/Choice";
 import { Header } from "../components/Header";
 import { MicrophoneSelect } from "../components/MicrophoneSelect";
+import { PhoneHostPanel } from "../components/PhoneHostPanel";
 import { Slider } from "../components/Slider";
+import { UpdatePanel } from "../components/UpdatePanel";
 import {
   finishCalibration,
   finishPitchCalibration,
@@ -28,9 +30,10 @@ interface Props {
   server: ServerConfig;
   onBack: () => void;
   onChangeServer: () => void;
+  onPhoneMic: () => void;
 }
 
-export function SettingsScreen({ server, onBack, onChangeServer }: Props) {
+export function SettingsScreen({ server, onBack, onChangeServer, onPhoneMic }: Props) {
   const { t, i18n } = useTranslation();
   const [latency, setLatency] = useState(() => loadPreferences().latencyMs);
   const [pitchOffsets, setPitchOffsets] = useState(() => loadPreferences().pitchOffsets);
@@ -53,6 +56,13 @@ export function SettingsScreen({ server, onBack, onChangeServer }: Props) {
   return (
     <main className="screen narrow">
       <Header title={t("settings.title")} onBack={onBack} />
+      <UpdatePanel />
+      <PhoneHostPanel />
+      <div className="row">
+        <button type="button" onClick={onPhoneMic}>
+          {t("remote.openPhoneMic")}
+        </button>
+      </div>
       <Choice
         legend={t("settings.language")}
         name="language"
@@ -257,7 +267,7 @@ function Calibration({ onMeasured }: { onMeasured: (latencyMs: number) => void }
     const url = URL.createObjectURL(beepsWav());
     const audio = new Audio(url);
     const sync = () => {
-      syncClock(audio.currentTime * 1000, !audio.paused).catch(() => {});
+      syncClock(audio.currentTime * 1000, null, !audio.paused).catch(() => {});
     };
     const timer = window.setInterval(sync, SYNC_INTERVAL_MS);
     let cancelled = false;

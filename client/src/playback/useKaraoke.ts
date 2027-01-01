@@ -107,11 +107,15 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
     let shownLine = -1;
     let lastSync = 0;
 
-    const sync = () => {
+    const guideMs = (): number | null =>
+      elements.guide.current ? elements.guide.current.currentTime * 1000 : null;
+    // The native scoring extrapolates from the last update, so it gets the smoothed position:
+    // `currentTime` moves in steps in some web views and would make scoring jitter with it.
+    const sync = (positionMs: number) => {
       if (!game) return;
       lastSync = performance.now();
       // A lost update is replaced by the next one.
-      syncClock(music.currentTime * 1000, !music.paused).catch(() => {});
+      syncClock(positionMs, guideMs(), !music.paused).catch(() => {});
     };
     const onFrame = (now: number) => {
       frame = requestAnimationFrame(onFrame);
@@ -120,7 +124,7 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
       if (elements.video.current) follow(music, elements.video.current);
       // The guide also plays while silent: starting it mid-song would need a seek.
       if (elements.guide.current) follow(music, elements.guide.current);
-      if (!music.paused && now - lastSync > SYNC_INTERVAL_MS) sync();
+      if (!music.paused && now - lastSync > SYNC_INTERVAL_MS) sync(ms);
 
       const index = lineIndexAt(song.lines, ms);
       if (index !== shownLine) {
@@ -140,10 +144,12 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
     };
     frame = requestAnimationFrame(onFrame);
     const events = ["play", "pause", "seeked", "playing", "waiting"] as const;
-    for (const event of events) music.addEventListener(event, sync);
+    // Events fire at the exact moment of the change, so the element's own time is the right one.
+    const syncNow = () => sync(music.currentTime * 1000);
+    for (const event of events) music.addEventListener(event, syncNow);
     return () => {
       cancelAnimationFrame(frame);
-      for (const event of events) music.removeEventListener(event, sync);
+      for (const event of events) music.removeEventListener(event, syncNow);
     };
   }, [song, game, elements]);
 
@@ -152,11 +158,16 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
     finished.current = true;
     elements.music.current?.pause();
     try {
-      onFinished(game ? await finishSession() : null);
+      if (!game || !song) {
+        onFinished(null);
+        return;
+      }
+      const { latencyMs } = loadPreferences();
+      onFinished(await finishSession({ song, names: game.names, latencyMs }));
     } catch (cause) {
       setError(String(cause));
     }
-  }, [game, elements, onFinished]);
+  }, [song, game, elements, onFinished]);
 
   return { lineIndex, countdown, scores, singers, ready, error, finish };
 }

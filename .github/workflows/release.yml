@@ -107,13 +107,9 @@ jobs:
           mkdir "$RUNNER_TEMP/assets"
           find "$RUNNER_TEMP/installers" -type f -exec cp {} "$RUNNER_TEMP/assets/" \;
           cp compose.yaml compose.cpu.yaml "$RUNNER_TEMP/assets/"
+          # The installed desktop apps look for this file to offer the update.
+          python3 scripts/updater-manifest.py "$VERSION" "$GITHUB_REPOSITORY" "$RUNNER_TEMP/assets"
           (cd "$RUNNER_TEMP/assets" && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
-      - name: Warn about the debug signature
-        if: env.SIGNED != 'true'
-        run: |
-          printf '\n%s\n' "> The APK of this release is signed with a temporary key: uninstall the previous version before installing it." >> "$RUNNER_TEMP/notes.md"
-        env:
-          SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
       - name: Commit the changelog and tag
         run: |
           # Already done if this is a new attempt after a later step failed.

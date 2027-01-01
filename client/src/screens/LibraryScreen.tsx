@@ -5,12 +5,14 @@ import type { Song } from "../api/types";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Header } from "../components/Header";
 import { Icon } from "../components/Icon";
+import { UpdatePanel } from "../components/UpdatePanel";
 
 interface Props {
   api: ApiClient;
   onSing: (song: Song) => void;
   onCreate: () => void;
   onSettings: () => void;
+  onReplays: () => void;
 }
 
 const isPending = (song: Song) => song.status !== "ready" && song.status !== "failed";
@@ -21,7 +23,7 @@ export function songInProgress(songs: Song[]): Song | undefined {
   return pending.find((song) => song.status !== "queued") ?? pending.at(-1);
 }
 
-export function LibraryScreen({ api, onSing, onCreate, onSettings }: Props) {
+export function LibraryScreen({ api, onSing, onCreate, onSettings, onReplays }: Props) {
   const { t } = useTranslation();
   const [songs, setSongs] = useState<Song[] | null>(null);
   const [query, setQuery] = useState("");
@@ -74,6 +76,9 @@ export function LibraryScreen({ api, onSing, onCreate, onSettings }: Props) {
           <Icon name="plus" />
           {t("library.create")}
         </button>
+        <button type="button" onClick={onReplays}>
+          {t("library.replays")}
+        </button>
         <button
           type="button"
           className="icon-button"
@@ -84,6 +89,7 @@ export function LibraryScreen({ api, onSing, onCreate, onSettings }: Props) {
         </button>
       </Header>
 
+      <UpdatePanel automatic />
       {error !== null && (
         <div className="row">
           <ErrorMessage error={error} />

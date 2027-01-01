@@ -99,10 +99,54 @@ export const startSession = (
     updates: channelFor(onUpdate),
   });
 
-export const syncClock = (positionMs: number, playing: boolean) =>
-  invoke<void>("sync_clock", { positionMs, playing });
+/** `guideMs` is the position of the guide vocal, recorded for the replay only. */
+export const syncClock = (positionMs: number, guideMs: number | null, playing: boolean) =>
+  invoke<void>("sync_clock", { positionMs, guideMs, playing });
 
-export const finishSession = () => inOrder<PlayerResult[]>("finish_session");
+/** What the native side cannot know about the session, saved with its replay. */
+export interface ReplayMeta {
+  song: SongPackage;
+  names: string[];
+  latencyMs: number;
+}
+
+/** Closes the microphones, saves the replay and returns the scores. */
+export const finishSession = (meta: ReplayMeta) =>
+  inOrder<PlayerResult[]>("finish_session", { meta });
+
+export const listReplays = () => invoke<ReplaySummary[]>("list_replays");
+
+/** Where phones reach this computer, and the code they must send to be let in. */
+export interface RemoteHost {
+  addresses: string[];
+  port: number;
+  code: string;
+}
+
+/** Starts accepting phones that want to be microphones. Safe to call more than once. */
+export const remoteHostStart = () => invoke<RemoteHost>("remote_host_start");
+
+/** Makes this phone send its microphone to the desktop at `address`. */
+export const startRelay = (
+  address: string,
+  code: string,
+  name: string,
+  microphone: Microphone,
+  onUpdate: OnUpdate,
+) =>
+  inOrder<void>("start_relay", { address, code, name, microphone, updates: channelFor(onUpdate) });
+
+/** Returns the replay document as JSON text. */
+export const loadReplay = (id: string) => invoke<string>("load_replay", { id });
+
+export interface ReplaySummary {
+  id: string;
+  createdAt: number;
+  title: string;
+  artist: string;
+  players: string[];
+  scores: number[];
+}
 
 export const startCalibration = (microphone: Microphone, onUpdate: OnUpdate) =>
   inOrder<void>("start_calibration", { microphone, updates: channelFor(onUpdate) });

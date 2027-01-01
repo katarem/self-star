@@ -13,6 +13,8 @@ export type Screen =
   | { name: "library" }
   | { name: "create" }
   | { name: "settings" }
+  | { name: "replays" }
+  | { name: "replay"; id: string }
   | { name: "setup"; song: Song }
   | { name: "sing"; song: Song; game: Game | null }
   | {

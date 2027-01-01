@@ -107,11 +107,13 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
     let shownLine = -1;
     let lastSync = 0;
 
+    const guideMs = (): number | null =>
+      elements.guide.current ? elements.guide.current.currentTime * 1000 : null;
     const sync = () => {
       if (!game) return;
       lastSync = performance.now();
       // A lost update is replaced by the next one.
-      syncClock(music.currentTime * 1000, !music.paused).catch(() => {});
+      syncClock(music.currentTime * 1000, guideMs(), !music.paused).catch(() => {});
     };
     const onFrame = (now: number) => {
       frame = requestAnimationFrame(onFrame);
@@ -152,11 +154,16 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
     finished.current = true;
     elements.music.current?.pause();
     try {
-      onFinished(game ? await finishSession() : null);
+      if (!game || !song) {
+        onFinished(null);
+        return;
+      }
+      const { latencyMs } = loadPreferences();
+      onFinished(await finishSession({ song, names: game.names, latencyMs }));
     } catch (cause) {
       setError(String(cause));
     }
-  }, [game, elements, onFinished]);
+  }, [song, game, elements, onFinished]);
 
   return { lineIndex, countdown, scores, singers, ready, error, finish };
 }

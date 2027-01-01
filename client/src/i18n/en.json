@@ -40,7 +40,8 @@
     "noMatches": "No song matches “{{query}}”.",
     "sing": "Sing {{title}}",
     "remove": "Delete {{title}}",
-    "confirmRemove": "Delete “{{title}}” from the server?"
+    "confirmRemove": "Delete “{{title}}” from the server?",
+    "replays": "Replays"
   },
   "status": {
     "queued": "Queued",
@@ -145,5 +146,16 @@
     "pitchSinger": "Singer",
     "pitchNeedName": "Write the singer's name to calibrate.",
     "notHeard": "The beeps were not heard. Turn the volume up, bring the microphone closer to the speaker and don't use headphones."
+  },
+  "replay": {
+    "title": "Replays",
+    "empty": "No replays yet. Finish a song with a game and it will be saved here.",
+    "loading": "Loading the replay…",
+    "position": "Position in the song",
+    "legend": "Bars: notes to sing. Dots: your voice, coloured when on pitch and red when off pitch.",
+    "onsetLag": "First note on pitch: {{ms}} after the start",
+    "hits": "{{hit}} notes hit",
+    "drift": "Guide against music: median {{median}}, largest gap {{max}}",
+    "latency": "Latency used: {{ms}} ms"
   }
 }

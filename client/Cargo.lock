@@ -2469,6 +2469,7 @@ dependencies = [
  "selfstar-audio",
  "selfstar-engine",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
 ]

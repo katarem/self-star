@@ -5,6 +5,7 @@ import { loadPreferences, savePreferences } from "./preferences";
 import { ConnectScreen } from "./screens/ConnectScreen";
 import { CreateScreen } from "./screens/CreateScreen";
 import { LibraryScreen } from "./screens/LibraryScreen";
+import { ReplaysScreen, ReplayViewer } from "./screens/ReplayScreen";
 import { ResultsScreen } from "./screens/ResultsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { SetupScreen } from "./screens/SetupScreen";
@@ -40,8 +41,13 @@ export function App() {
           onSing={(song) => open({ name: "setup", song })}
           onCreate={() => open({ name: "create" })}
           onSettings={() => open({ name: "settings" })}
+          onReplays={() => open({ name: "replays" })}
         />
       );
+    case "replays":
+      return <ReplaysScreen onBack={back} onOpen={(id) => open({ name: "replay", id })} />;
+    case "replay":
+      return <ReplayViewer key={screen.id} id={screen.id} onBack={back} />;
     case "create":
       return <CreateScreen api={api} onBack={back} />;
     case "settings":

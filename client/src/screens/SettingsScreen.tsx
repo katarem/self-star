@@ -257,7 +257,7 @@ function Calibration({ onMeasured }: { onMeasured: (latencyMs: number) => void }
     const url = URL.createObjectURL(beepsWav());
     const audio = new Audio(url);
     const sync = () => {
-      syncClock(audio.currentTime * 1000, !audio.paused).catch(() => {});
+      syncClock(audio.currentTime * 1000, null, !audio.paused).catch(() => {});
     };
     const timer = window.setInterval(sync, SYNC_INTERVAL_MS);
     let cancelled = false;

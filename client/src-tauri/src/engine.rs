@@ -104,11 +104,16 @@ impl Engine {
         mode
     }
 
-    pub fn sync_clock(&self, position_ms: f64, playing: bool) {
+    /// `guide_ms` is the position of the guide vocal, kept only for the replay.
+    pub fn sync_clock(&self, position_ms: f64, guide_ms: Option<f64>, playing: bool) {
         if let Some(running) = &*lock(&self.running) {
-            lock(&running.shared)
-                .clock
-                .sync(position_ms, playing, Instant::now());
+            let now = Instant::now();
+            let mut guard = lock(&running.shared);
+            let shared = &mut *guard;
+            shared.clock.sync(position_ms, playing, now);
+            if let Mode::Game(session) = &mut shared.mode {
+                session.record_clock(now, position_ms, guide_ms, playing);
+            }
         }
     }
 }
@@ -136,6 +141,7 @@ impl Shared {
                 if let Some(midi) = frame.midi {
                     on_pitch = session.feed(microphone, position_ms, midi, HOP_MS);
                 }
+                session.record_frame(microphone, position_ms, frame.level, frame.midi, on_pitch);
             }
             (Mode::PitchCalibration(midis), _) => midis.extend(frame.midi),
             (Mode::Calibration(samples), Some(position_ms)) => samples.push(LevelSample {

@@ -1,12 +1,14 @@
 //! Native side of the client: exposes the audio engine to the user interface.
 
 mod engine;
+mod replays;
 
 use engine::{Engine, EngineUpdate, Mode};
+use replays::{ReplayMeta, ReplaySummary};
 use selfstar_audio::{InputDevice, Microphone};
 use selfstar_engine::{GameSetup, PlayerResult, Session, Song};
-use tauri::State;
 use tauri::ipc::Channel;
+use tauri::{AppHandle, State};
 
 type CommandResult<T> = Result<T, String>;
 
@@ -47,16 +49,35 @@ fn start_session(
 }
 
 #[tauri::command]
-fn sync_clock(engine: State<Engine>, position_ms: f64, playing: bool) {
-    engine.sync_clock(position_ms, playing);
+fn sync_clock(engine: State<Engine>, position_ms: f64, guide_ms: Option<f64>, playing: bool) {
+    engine.sync_clock(position_ms, guide_ms, playing);
+}
+
+/// Closes the microphones, saves the replay and returns the scores.
+#[tauri::command(async)]
+fn finish_session(
+    app: AppHandle,
+    engine: State<Engine>,
+    meta: ReplayMeta,
+) -> CommandResult<Vec<PlayerResult>> {
+    match engine.stop() {
+        Mode::Game(session) => {
+            let results = session.results();
+            replays::save(&app, &session, &results, meta)?;
+            Ok(results)
+        }
+        _ => Err("no session is running".to_owned()),
+    }
 }
 
 #[tauri::command(async)]
-fn finish_session(engine: State<Engine>) -> CommandResult<Vec<PlayerResult>> {
-    match engine.stop() {
-        Mode::Game(session) => Ok(session.results()),
-        _ => Err("no session is running".to_owned()),
-    }
+fn list_replays(app: AppHandle) -> CommandResult<Vec<ReplaySummary>> {
+    replays::list(&app)
+}
+
+#[tauri::command(async)]
+fn load_replay(app: AppHandle, id: String) -> CommandResult<String> {
+    replays::load(&app, &id)
 }
 
 #[tauri::command(async)]
@@ -121,6 +142,8 @@ pub fn run() {
             start_pitch_calibration,
             finish_pitch_calibration,
             stop_capture,
+            list_replays,
+            load_replay,
         ])
         .run(tauri::generate_context!())
         .expect("the application failed to start");

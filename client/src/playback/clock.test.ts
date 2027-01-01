@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { follow } from "./clock";
+import { follow, whenReadyToPlay } from "./clock";
 
 function media(currentTime: number, paused = false) {
   return {
@@ -45,5 +45,43 @@ describe("follow", () => {
     follower.currentTime = 34;
     follow(leader, follower);
     expect(follower.currentTime).toBeCloseTo(34.8);
+  });
+});
+
+describe("whenReadyToPlay", () => {
+  function loading(readyState: number) {
+    const target = new EventTarget();
+    return {
+      readyState,
+      addEventListener: (type: "canplay" | "error", listener: () => void) =>
+        target.addEventListener(type, listener),
+      removeEventListener: (type: "canplay" | "error", listener: () => void) =>
+        target.removeEventListener(type, listener),
+      fire: (type: "canplay" | "error") => target.dispatchEvent(new Event(type)),
+    };
+  }
+
+  it("resolves at once when the element can already play", async () => {
+    await expect(whenReadyToPlay(loading(4))).resolves.toBeUndefined();
+  });
+
+  it("waits for canplay before the main audio may start", async () => {
+    const guide = loading(1);
+    let resolved = false;
+    const waiting = whenReadyToPlay(guide).then(() => {
+      resolved = true;
+    });
+    await Promise.resolve();
+    expect(resolved).toBe(false);
+    guide.fire("canplay");
+    await waiting;
+    expect(resolved).toBe(true);
+  });
+
+  it("does not block the song when the guide fails to load", async () => {
+    const guide = loading(0);
+    const waiting = whenReadyToPlay(guide);
+    guide.fire("error");
+    await expect(waiting).resolves.toBeUndefined();
   });
 });

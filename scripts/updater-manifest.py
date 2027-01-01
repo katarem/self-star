@@ -13,10 +13,11 @@ import json
 import pathlib
 import sys
 
-# Updater bundle of each platform. The macOS bundle is universal, so it serves both Macs.
+# Updater bundle of each platform. Windows and Linux update with the installer itself; the
+# macOS bundle is a compressed .app and is universal, so it serves both Macs.
 PLATFORMS = {
-    "windows-x86_64": ".msi.zip",
-    "linux-x86_64": ".AppImage.tar.gz",
+    "windows-x86_64": ".msi",
+    "linux-x86_64": ".AppImage",
     "darwin-aarch64": ".app.tar.gz",
     "darwin-x86_64": ".app.tar.gz",
 }

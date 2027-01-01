@@ -76,11 +76,9 @@ jobs:
           if-no-files-found: error
           path: |
             client/target/**/bundle/msi/*.msi
-            client/target/**/bundle/msi/*.msi.zip
-            client/target/**/bundle/msi/*.msi.zip.sig
+            client/target/**/bundle/msi/*.msi.sig
             client/target/**/bundle/appimage/*.AppImage
-            client/target/**/bundle/appimage/*.AppImage.tar.gz
-            client/target/**/bundle/appimage/*.AppImage.tar.gz.sig
+            client/target/**/bundle/appimage/*.AppImage.sig
             client/target/**/bundle/deb/*.deb
             client/target/**/bundle/dmg/*.dmg
             client/target/**/bundle/macos/*.app.tar.gz

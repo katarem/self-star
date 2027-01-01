@@ -37,7 +37,8 @@ jobs:
             bundles: appimage,deb
           - name: macOS
             runner: macos-latest
-            bundles: dmg
+            # The .app is what the updater replaces; the .dmg is what people download first.
+            bundles: app,dmg
             args: --target universal-apple-darwin
             targets: aarch64-apple-darwin x86_64-apple-darwin
     steps:
@@ -65,15 +66,25 @@ jobs:
       - run: |
           echo "$VERSION_CONFIG" > version.json
           pnpm tauri build --ci --config version.json --bundles ${{ matrix.bundles }} ${{ matrix.args }}
+        env:
+          # Signs the update bundles, so that installed apps accept only updates from this project.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v5
         with:
           name: installer-${{ runner.os }}
           if-no-files-found: error
           path: |
             client/target/**/bundle/msi/*.msi
+            client/target/**/bundle/msi/*.msi.zip
+            client/target/**/bundle/msi/*.msi.zip.sig
             client/target/**/bundle/appimage/*.AppImage
+            client/target/**/bundle/appimage/*.AppImage.tar.gz
+            client/target/**/bundle/appimage/*.AppImage.tar.gz.sig
             client/target/**/bundle/deb/*.deb
             client/target/**/bundle/dmg/*.dmg
+            client/target/**/bundle/macos/*.app.tar.gz
+            client/target/**/bundle/macos/*.app.tar.gz.sig
 
   android:
     name: Android
@@ -106,8 +117,12 @@ jobs:
         env:
           NDK_VERSION: 27.1.12297006
       - name: Prepare the signing key
-        if: env.KEYSTORE_BASE64 != ''
         run: |
+          # Without the project key an update could not replace the installed app, so fail early.
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set: the APK must be signed with the project key" >&2
+            exit 1
+          fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           cat > src-tauri/gen/android/keystore.properties <<EOF
           storeFile=$RUNNER_TEMP/release.keystore

@@ -34,6 +34,7 @@ fn setup(players: usize, difficulty: Difficulty, lines_per_turn: Option<usize>) 
         players,
         difficulty,
         lines_per_turn,
+        pitch_offsets: Vec::new(),
     }
 }
 
@@ -142,7 +143,7 @@ fn two_channels_of_one_device_are_two_players() {
 #[test]
 fn latency_compensation_restores_the_score() {
     let game = setup(1, Difficulty::Normal, None);
-    let delayed = |latency| perform(game, &[&melody(0.0)], 250.0, latency)[0].score;
+    let delayed = |latency| perform(game.clone(), &[&melody(0.0)], 250.0, latency)[0].score;
     assert!(delayed(250.0) >= 9500);
     assert!(delayed(0.0) < 8500);
 }
@@ -174,4 +175,20 @@ fn turns_rotate_every_few_sung_lines_and_skip_empty_ones() {
     };
     assert_eq!(singers(song(), 2), [Some(0), Some(0), Some(1), Some(1)]);
     assert_eq!(singers(silent_line, 1), [Some(0), None, Some(1), Some(0)]);
+}
+
+#[test]
+fn each_player_is_corrected_by_their_own_offset_when_sharing_a_microphone() {
+    // Both players sing one sharp: the first one is corrected, the second one is not.
+    let mut game = GameSetup {
+        pitch_offsets: vec![2.0, 0.0],
+        ..setup(2, Difficulty::Normal, Some(1))
+    };
+    game.lines_per_turn = Some(1);
+    let mut session = Session::new(song(), game);
+    // Line 0 is sung by player 0, line 1 by player 1; the notes start at 600 and 2600 ms.
+    let first = song().lines[0].notes[0].midi;
+    let second = song().lines[1].notes[0].midi;
+    assert!(session.feed(0, 600.0, f32::from(first) + 2.0, HOP_MS));
+    assert!(!session.feed(0, 2600.0, f32::from(second) + 2.0, HOP_MS));
 }

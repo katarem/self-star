@@ -5,13 +5,23 @@ import { Choice } from "../components/Choice";
 import { Header } from "../components/Header";
 import { MicrophoneSelect } from "../components/MicrophoneSelect";
 import { Slider } from "../components/Slider";
-import { finishCalibration, startCalibration, stopCapture, syncClock } from "../engine/engine";
+import {
+  finishCalibration,
+  finishPitchCalibration,
+  startCalibration,
+  startPitchCalibration,
+  stopCapture,
+  syncClock,
+} from "../engine/engine";
 import { useMicrophones } from "../engine/useMicrophones";
 import { LANGUAGES, type Language } from "../i18n";
 import { BEEPS_MS, beepsWav } from "../playback/beeps";
+import { playReferenceTone, REFERENCE_MIDI, REFERENCE_SECONDS } from "../playback/referenceTone";
 import { loadPreferences, savePreferences } from "../preferences";
 
 const MAX_LATENCY_MS = 600;
+/** Beyond this the singer is in another key, which a calibration should not correct. */
+const MAX_OFFSET_SEMITONES = 6;
 const SYNC_INTERVAL_MS = 100;
 
 interface Props {
@@ -23,10 +33,17 @@ interface Props {
 export function SettingsScreen({ server, onBack, onChangeServer }: Props) {
   const { t, i18n } = useTranslation();
   const [latency, setLatency] = useState(() => loadPreferences().latencyMs);
+  const [pitchOffsets, setPitchOffsets] = useState(() => loadPreferences().pitchOffsets);
+  const [playerNames] = useState(() => loadPreferences().playerNames);
 
   const changeLatency = (latencyMs: number) => {
     setLatency(latencyMs);
     savePreferences({ latencyMs });
+  };
+  const changePitchOffset = (singer: string, semitones: number) => {
+    const next = { ...pitchOffsets, [singer]: semitones };
+    setPitchOffsets(next);
+    savePreferences({ pitchOffsets: next });
   };
   const changeLanguage = (language: Language) => {
     savePreferences({ language });
@@ -60,6 +77,15 @@ export function SettingsScreen({ server, onBack, onChangeServer }: Props) {
         <Calibration onMeasured={changeLatency} />
       </section>
       <section className="stack">
+        <h2>{t("settings.pitch")}</h2>
+        <p className="muted">{t("settings.pitchHint")}</p>
+        <PitchCalibration
+          offsets={pitchOffsets}
+          names={playerNames}
+          onMeasured={changePitchOffset}
+        />
+      </section>
+      <section className="stack">
         <h2>{t("settings.server")}</h2>
         <p className="muted">{server.url}</p>
         <div className="row">
@@ -76,6 +102,141 @@ type CalibrationState =
   | { step: "idle" | "listening" | "notHeard" }
   | { step: "measured"; latency: number }
   | { step: "failed"; message: string };
+
+type PitchState =
+  | { step: "idle" | "listening" | "notHeard" }
+  | { step: "measured"; semitones: number }
+  | { step: "failed"; message: string };
+
+/** Plays a reference note and measures how far from it a singer is, to correct their songs. */
+function PitchCalibration({
+  offsets,
+  names,
+  onMeasured,
+}: {
+  offsets: Record<string, number>;
+  names: string[];
+  onMeasured: (singer: string, semitones: number) => void;
+}) {
+  const { t } = useTranslation();
+  const [opened, setOpened] = useState(false);
+  const { options, denied, error } = useMicrophones(opened);
+  const [chosen, setChosen] = useState("");
+  const [singer, setSinger] = useState(names[0] ?? "");
+  const [level, setLevel] = useState(0);
+  const [state, setState] = useState<PitchState>({ step: "idle" });
+
+  const singerName = singer.trim();
+  const microphone = options?.find((option) => option.key === chosen) ?? options?.[0];
+  const offset = offsets[singerName] ?? 0;
+
+  const measure = async () => {
+    if (!microphone || !singerName) return;
+    setState({ step: "listening" });
+    try {
+      await startPitchCalibration(microphone, (update) =>
+        setLevel(update.microphones[0]?.level ?? 0),
+      );
+      await playReferenceTone(REFERENCE_MIDI, REFERENCE_SECONDS);
+      const measured = await finishPitchCalibration(REFERENCE_MIDI);
+      if (measured === null) {
+        setState({ step: "notHeard" });
+        return;
+      }
+      const semitones = Math.max(
+        -MAX_OFFSET_SEMITONES,
+        Math.min(MAX_OFFSET_SEMITONES, Math.round(measured * 10) / 10),
+      );
+      setState({ step: "measured", semitones });
+      onMeasured(singerName, semitones);
+    } catch (cause) {
+      await stopCapture().catch(() => {});
+      setState({ step: "failed", message: String(cause) });
+    }
+  };
+
+  if (!opened) {
+    return (
+      <div className="row">
+        <button type="button" onClick={() => setOpened(true)}>
+          {t("settings.pitchCalibrate")}
+        </button>
+      </div>
+    );
+  }
+  const failure = error ?? (state.step === "failed" ? state.message : null);
+  return (
+    <div className="stack">
+      <label className="stack">
+        {t("settings.pitchSinger")}
+        <input
+          type="text"
+          list="pitch-singers"
+          value={singer}
+          onChange={(event) => setSinger(event.target.value)}
+        />
+        <datalist id="pitch-singers">
+          {names.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+      </label>
+      {denied && (
+        <p className="error" role="alert">
+          {t("errors.microphonePermission")}
+        </p>
+      )}
+      {failure && (
+        <p className="error" role="alert">
+          {t("errors.microphone", { message: failure })}
+        </p>
+      )}
+      {options?.length === 0 && <p className="error">{t("setup.noMicrophones")}</p>}
+      {options && microphone && (
+        <>
+          <MicrophoneSelect
+            label={t("setup.microphone")}
+            options={options}
+            value={microphone.key}
+            level={level}
+            onChange={setChosen}
+          />
+          {singerName ? (
+            <p role="status">{t("settings.pitchCurrent", { value: formatOffset(offset) })}</p>
+          ) : (
+            <p className="muted">{t("settings.pitchNeedName")}</p>
+          )}
+          <div className="row">
+            <button
+              type="button"
+              onClick={measure}
+              disabled={!singerName || state.step === "listening"}
+            >
+              {t("settings.pitchCalibrate")}
+            </button>
+            {singerName && offset !== 0 && (
+              <button type="button" onClick={() => onMeasured(singerName, 0)}>
+                {t("settings.pitchReset")}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      <p role="status">
+        {state.step === "listening" && t("settings.pitchCalibrating")}
+        {state.step === "notHeard" && t("settings.pitchNotHeard")}
+        {state.step === "measured" &&
+          t("settings.pitchMeasured", { value: formatOffset(state.semitones) })}
+      </p>
+    </div>
+  );
+}
+
+/** Signed semitones with one decimal, as shown to the player. */
+function formatOffset(semitones: number): string {
+  const sign = semitones > 0 ? "+" : "";
+  return `${sign}${semitones.toFixed(1)}`;
+}
 
 /** Plays beeps through the same path as the songs and measures when the microphone hears them. */
 function Calibration({ onMeasured }: { onMeasured: (latencyMs: number) => void }) {

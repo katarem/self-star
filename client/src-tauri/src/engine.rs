@@ -18,6 +18,8 @@ pub enum Mode {
     Monitor,
     Game(Session),
     Calibration(Vec<LevelSample>),
+    /// Pitch of every voiced frame, before any correction.
+    PitchCalibration(Vec<f32>),
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -135,6 +137,7 @@ impl Shared {
                     on_pitch = session.feed(microphone, position_ms, midi, HOP_MS);
                 }
             }
+            (Mode::PitchCalibration(midis), _) => midis.extend(frame.midi),
             (Mode::Calibration(samples), Some(position_ms)) => samples.push(LevelSample {
                 position_ms,
                 level: frame.level,

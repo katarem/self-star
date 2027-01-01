@@ -6,6 +6,8 @@ export interface Preferences {
   server: ServerConfig | null;
   language: "es" | "en" | null;
   latencyMs: number;
+  /** Semitones each singer is sharp by, keyed by the singer's name; corrected before scoring. */
+  pitchOffsets: Record<string, number>;
   guideVolume: number;
   musicVolume: number;
   playerNames: string[];
@@ -18,6 +20,7 @@ const DEFAULTS: Preferences = {
   server: null,
   language: null,
   latencyMs: 120,
+  pitchOffsets: {},
   guideVolume: 0,
   musicVolume: 1,
   playerNames: [],

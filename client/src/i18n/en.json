@@ -134,6 +134,16 @@
     "calibrate": "Measure with beeps",
     "calibrating": "Listening for the beeps…",
     "calibrated": "Measured: {{value}} ms.",
+    "pitch": "Pitch",
+    "pitchHint": "If you sing in tune but the notes mark you as off, measure your pitch: sing the note that plays. Use headphones or a low volume so the microphone hears mostly your voice.",
+    "pitchCalibrate": "Measure pitch",
+    "pitchCalibrating": "Sing the note while it plays…",
+    "pitchNotHeard": "Not enough singing was heard. Try again and sing louder.",
+    "pitchMeasured": "Measured: {{value}} semitones.",
+    "pitchCurrent": "Correction: {{value}} semitones.",
+    "pitchReset": "Reset",
+    "pitchSinger": "Singer",
+    "pitchNeedName": "Write the singer's name to calibrate.",
     "notHeard": "The beeps were not heard. Turn the volume up, bring the microphone closer to the speaker and don't use headphones."
   }
 }

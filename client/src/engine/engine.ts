@@ -21,6 +21,8 @@ export interface GameSetup {
   difficulty: Difficulty;
   /** Set when the players share one microphone and take turns. */
   linesPerTurn: number | null;
+  /** Semitones each player is sharp by, by player index. */
+  pitchOffsets: number[];
 }
 
 export interface MicrophoneState {
@@ -108,5 +110,13 @@ export const startCalibration = (microphone: Microphone, onUpdate: OnUpdate) =>
 /** Returns the measured latency, or null if the beeps were not heard. */
 export const finishCalibration = (beepsMs: number[]) =>
   inOrder<number | null>("finish_calibration", { beepsMs });
+
+/** Collects the pitch of what is sung, without correction, to measure the singer's offset. */
+export const startPitchCalibration = (microphone: Microphone, onUpdate: OnUpdate) =>
+  inOrder<void>("start_pitch_calibration", { microphone, updates: channelFor(onUpdate) });
+
+/** Returns how many semitones sharp the singer was, or null if too little was sung. */
+export const finishPitchCalibration = (targetMidi: number) =>
+  inOrder<number | null>("finish_pitch_calibration", { targetMidi });
 
 export const stopCapture = () => inOrder<void>("stop_capture");

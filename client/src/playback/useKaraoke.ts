@@ -51,12 +51,14 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
       setReady(true);
       return;
     }
-    const { latencyMs } = loadPreferences();
+    const { latencyMs, pitchOffsets } = loadPreferences();
+    const offsets = game.names.map((name) => pitchOffsets[name.trim()] ?? 0);
     let active = true;
     const setup = {
       players: game.names.length,
       difficulty: game.difficulty,
       linesPerTurn: game.linesPerTurn,
+      pitchOffsets: offsets,
     };
     startSession(song, setup, game.microphones, latencyMs, (update) => {
       if (!active) return;
@@ -76,7 +78,7 @@ export function useKaraoke({ song, game, elements, onFinished }: Options) {
         if (player === null || player === undefined) return;
         lanes.current?.addSung(player, {
           positionMs: heardAt,
-          midi: microphone.midi,
+          midi: microphone.midi - (offsets[player] ?? 0),
           onPitch: microphone.onPitch,
         });
       });

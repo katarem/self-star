@@ -77,6 +77,31 @@ fn finish_calibration(engine: State<Engine>, beeps_ms: Vec<f64>) -> CommandResul
 }
 
 #[tauri::command(async)]
+fn start_pitch_calibration(
+    engine: State<Engine>,
+    microphone: Microphone,
+    updates: Channel<EngineUpdate>,
+) -> CommandResult<()> {
+    engine.start(
+        Mode::PitchCalibration(Vec::new()),
+        &[microphone],
+        0.0,
+        updates,
+    )
+}
+
+/// Returns the semitones the singer is sharp by, or null if too little was sung.
+#[tauri::command(async)]
+fn finish_pitch_calibration(engine: State<Engine>, target_midi: f64) -> CommandResult<Option<f64>> {
+    match engine.stop() {
+        Mode::PitchCalibration(midis) => {
+            Ok(selfstar_engine::estimate_pitch_offset(&midis, target_midi as f32).map(f64::from))
+        }
+        _ => Err("no pitch calibration is running".to_owned()),
+    }
+}
+
+#[tauri::command(async)]
 fn stop_capture(engine: State<Engine>) {
     engine.stop();
 }
@@ -93,6 +118,8 @@ pub fn run() {
             finish_session,
             start_calibration,
             finish_calibration,
+            start_pitch_calibration,
+            finish_pitch_calibration,
             stop_capture,
         ])
         .run(tauri::generate_context!())

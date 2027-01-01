@@ -134,6 +134,16 @@
     "calibrate": "Medir con pitidos",
     "calibrating": "Escuchando los pitidos…",
     "calibrated": "Medido: {{value}} ms.",
+    "pitch": "Tono",
+    "pitchHint": "Si cantas afinado pero las notas te marcan como desafinado, mide tu tono: canta la nota que suena. Usa auriculares o un volumen bajo para que el micrófono capte sobre todo tu voz.",
+    "pitchCalibrate": "Medir tono",
+    "pitchCalibrating": "Canta la nota mientras suena…",
+    "pitchNotHeard": "No se oyó suficiente canto. Vuelve a intentarlo cantando más fuerte.",
+    "pitchMeasured": "Medido: {{value}} semitonos.",
+    "pitchCurrent": "Corrección: {{value}} semitonos.",
+    "pitchReset": "Restablecer",
+    "pitchSinger": "Cantante",
+    "pitchNeedName": "Escribe el nombre del cantante para calibrar.",
     "notHeard": "No se han oído los pitidos. Sube el volumen, acerca el micrófono al altavoz y no uses auriculares."
   }
 }

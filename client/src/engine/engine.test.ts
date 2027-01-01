@@ -3,7 +3,12 @@ import { expect, it } from "vitest";
 import type { SongPackage } from "../api/types";
 import { startMonitor, startSession, stopCapture } from "./engine";
 
-const SETUP = { players: 1, difficulty: "easy", linesPerTurn: null } as const;
+const SETUP = {
+  players: 1,
+  difficulty: "easy",
+  linesPerTurn: null,
+  pitchOffsets: [] as number[],
+} as const;
 
 it("never lets a slow command overtake the one before it", async () => {
   const finished: string[] = [];

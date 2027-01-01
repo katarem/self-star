@@ -54,6 +54,26 @@ fn delay_of(samples: &[LevelSample], beep_ms: f64, background: f32) -> Option<f6
         .map(|s| s.position_ms - beep_ms)
 }
 
+/// Fewest voiced frames (about half a second) that count as a pitch measurement.
+const MIN_VOICED_FRAMES: usize = 50;
+
+/// How many semitones the singer is above the target, folded into the nearest octave so that
+/// singing an octave higher or lower counts as the same note. Positive means sharp.
+pub fn estimate_pitch_offset(voiced_midi: &[f32], target_midi: f32) -> Option<f32> {
+    if voiced_midi.len() < MIN_VOICED_FRAMES {
+        return None;
+    }
+    let mut sorted = voiced_midi.to_vec();
+    sorted.sort_by(f32::total_cmp);
+    let median = sorted[sorted.len() / 2];
+    let difference = (median - target_midi).rem_euclid(12.0);
+    Some(if difference > 6.0 {
+        difference - 12.0
+    } else {
+        difference
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -85,5 +105,26 @@ mod tests {
     fn unheard_beeps_give_no_measure() {
         assert_eq!(estimate_latency(&recording(5000.0), &BEEPS), None);
         assert_eq!(estimate_latency(&[], &BEEPS), None);
+    }
+
+    #[test]
+    fn measures_the_pitch_offset_in_semitones() {
+        let sharp = vec![60.4_f32; 80];
+        let offset = estimate_pitch_offset(&sharp, 58.0).unwrap();
+        assert!((offset - 2.4).abs() < 0.01, "{offset}");
+    }
+
+    #[test]
+    fn folds_octaves_into_the_nearest_one() {
+        let octave_up = vec![70.0_f32; 80];
+        assert!(estimate_pitch_offset(&octave_up, 58.0).unwrap().abs() < 0.01);
+        let flat = vec![55.0_f32; 80];
+        let offset = estimate_pitch_offset(&flat, 58.0).unwrap();
+        assert!((offset + 3.0).abs() < 0.01, "{offset}");
+    }
+
+    #[test]
+    fn needs_enough_voiced_frames() {
+        assert_eq!(estimate_pitch_offset(&[60.0; 10], 60.0), None);
     }
 }

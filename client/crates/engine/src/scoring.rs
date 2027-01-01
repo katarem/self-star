@@ -27,7 +27,7 @@ impl Difficulty {
     }
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameSetup {
     pub players: usize,
@@ -35,6 +35,9 @@ pub struct GameSetup {
     /// Players share one microphone and swap after this many sung lines. `None` means that
     /// everybody sings every line with their own microphone.
     pub lines_per_turn: Option<usize>,
+    /// Semitones each player is sharp by, by player index. Missing players are not corrected.
+    #[serde(default)]
+    pub pitch_offsets: Vec<f32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -113,7 +116,10 @@ impl Session {
             return false;
         };
         let target = self.lines[line].notes[note];
-        if octave_distance(midi, f32::from(target.midi)) > self.setup.difficulty.tolerance() {
+        let offset = self.setup.pitch_offsets.get(player).copied().unwrap_or(0.0);
+        if octave_distance(midi - offset, f32::from(target.midi))
+            > self.setup.difficulty.tolerance()
+        {
             return false;
         }
         let hit = &mut self.hits[player][line][note];

@@ -8,6 +8,7 @@ import { Slider } from "../components/Slider";
 import type { PlayerResult } from "../engine/engine";
 import { toggleFullscreen } from "../fullscreen";
 import type { Game } from "../navigation";
+import { whenReadyToPlay } from "../playback/clock";
 import { PLAYER_COLORS } from "../playback/NoteLanes";
 import { type KaraokeElements, useKaraoke } from "../playback/useKaraoke";
 import { loadPreferences, savePreferences } from "../preferences";
@@ -60,6 +61,7 @@ export function SingScreen({ api, song, game, onExit, onRestart, onResults }: Pr
 
   const play = useCallback(async () => {
     try {
+      await whenReadyToPlay(guide.current);
       await music.current?.play();
     } catch (cause) {
       // Without a recent gesture the web view blocks playback and the start button stays.

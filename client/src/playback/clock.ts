@@ -68,6 +68,32 @@ export function follow(leader: HTMLMediaElement, follower: HTMLMediaElement): vo
   }
 }
 
+/** The part of a media element that readiness checks need. */
+export interface PlayableMedia {
+  readonly readyState: number;
+  addEventListener(type: "canplay" | "error", listener: () => void): void;
+  removeEventListener(type: "canplay" | "error", listener: () => void): void;
+}
+
+/**
+ * Resolves once the element has enough data to play from where it stands. The guide has to be
+ * ready before the main audio starts, or the main audio runs ahead of it and it never catches up
+ * without a seek, which silences the start of the song. Also resolves on error, so that the song
+ * still plays without the guide.
+ */
+export function whenReadyToPlay(media: PlayableMedia | null): Promise<void> {
+  if (!media || media.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      media.removeEventListener("canplay", done);
+      media.removeEventListener("error", done);
+      resolve();
+    };
+    media.addEventListener("canplay", done);
+    media.addEventListener("error", done);
+  });
+}
+
 /** Some web views restart the audio pipeline on every assignment, even of the same value. */
 function setRate(media: HTMLMediaElement, rate: number): void {
   if (media.playbackRate !== rate) media.playbackRate = rate;

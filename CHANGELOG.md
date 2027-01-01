@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 - 2027-01-01
+
+### Features
+
+- **client:** correct each singer's pitch with a reference tone (#4)
+
+### Bug fixes
+
+- **client:** wait for the guide before starting the song (#3)
+
 ## 0.1.1 - 2027-01-01
 
 ### Bug fixes

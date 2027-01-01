@@ -25,15 +25,15 @@
       ".apk": "Android 8 o posterior. Permite instalar desde este origen cuando lo pida.",
       ".msi": "Sin firma: pulsa «Más información» y «Ejecutar de todas formas».",
       ".dmg": "Sin firma: permítela en Ajustes del Sistema, en Privacidad y seguridad.",
-      ".AppImage": "Cualquier distribución. Dale permiso de ejecución y ábrelo.",
-      ".deb": "Debian, Ubuntu y derivadas."
+      ".AppImage": "PC de 64 bits con una distribución de 2022 o posterior. Dale permiso de ejecución y ábrelo.",
+      ".deb": "PC de 64 bits con Ubuntu 22.04, Debian 12 o posterior."
     }
   },
   "server": {
     "title": "Arranca tu servidor",
     "lead": "La app lo necesita para crear canciones. Funciona con Docker en un ordenador de casa.",
     "steps": {
-      "file": "Descarga el fichero de tu ordenador en una carpeta vacía.",
+      "file": "Descarga en una carpeta vacía el fichero que corresponda a tu ordenador.",
       "run": "Abre una terminal en esa carpeta y arráncalo.",
       "connect": "Abre SelfStar y escribe la dirección de ese ordenador, por ejemplo 192.168.1.20:8000."
     },

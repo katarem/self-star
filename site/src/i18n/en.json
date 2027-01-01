@@ -25,8 +25,8 @@
       ".apk": "Android 8 or later. Allow installing from this source when asked.",
       ".msi": "Not signed: choose “More info”, then “Run anyway”.",
       ".dmg": "Not signed: allow it in System Settings, under Privacy & Security.",
-      ".AppImage": "Any distribution. Make the file executable and open it.",
-      ".deb": "Debian, Ubuntu and derivatives."
+      ".AppImage": "64-bit PCs, distributions from 2022 on. Make the file executable and open it.",
+      ".deb": "64-bit PCs with Ubuntu 22.04, Debian 12 or later."
     }
   },
   "server": {

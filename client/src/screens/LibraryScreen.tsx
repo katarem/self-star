@@ -5,6 +5,7 @@ import type { Song } from "../api/types";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Header } from "../components/Header";
 import { Icon } from "../components/Icon";
+import { UpdatePanel } from "../components/UpdatePanel";
 
 interface Props {
   api: ApiClient;
@@ -88,6 +89,7 @@ export function LibraryScreen({ api, onSing, onCreate, onSettings, onReplays }: 
         </button>
       </Header>
 
+      <UpdatePanel automatic />
       {error !== null && (
         <div className="row">
           <ErrorMessage error={error} />

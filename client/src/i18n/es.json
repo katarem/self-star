@@ -175,5 +175,13 @@
     "stop": "Dejar de enviar",
     "sending": "Enviando tu voz al ordenador.",
     "openPhoneMic": "Usar este móvil como micrófono"
+  },
+  "update": {
+    "check": "Buscar actualizaciones",
+    "checking": "Buscando actualizaciones…",
+    "current": "Tienes la última versión ({{version}}).",
+    "available": "Hay una versión nueva: {{version}}.",
+    "install": "Actualizar ahora",
+    "installing": "Instalando {{version}}…"
   }
 }

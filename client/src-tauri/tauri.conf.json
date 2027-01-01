@@ -11,7 +11,13 @@
   },
   "app": {
     "windows": [
-      { "title": "SelfStar", "width": 1280, "height": 760, "minWidth": 360, "minHeight": 560 }
+      {
+        "title": "SelfStar",
+        "width": 1280,
+        "height": 760,
+        "minWidth": 360,
+        "minHeight": 560
+      }
     ],
     "security": {
       "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http: https:; img-src 'self' data: http: https:; media-src 'self' blob: http: https:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
@@ -20,7 +26,13 @@
   "bundle": {
     "active": true,
     "category": "Music",
-    "targets": ["app", "dmg", "msi", "appimage", "deb"],
+    "targets": [
+      "app",
+      "dmg",
+      "msi",
+      "appimage",
+      "deb"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -28,13 +40,33 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "android": { "minSdkVersion": 26 },
-    "macOS": { "signingIdentity": "-", "entitlements": "Entitlements.plist" },
+    "android": {
+      "minSdkVersion": 26
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "entitlements": "Entitlements.plist"
+    },
     "linux": {
-      "appimage": { "bundleMediaFramework": true },
+      "appimage": {
+        "bundleMediaFramework": true
+      },
       "deb": {
-        "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-libav"]
+        "depends": [
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-plugins-bad",
+          "gstreamer1.0-libav"
+        ]
       }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlBMjExRjREOTA2MzU3ODIKUldTQ1YyT1FUUjhobXNGSENEY01meU1GaDF1eDVpM0hnWUdZdk1JWExWSTNEelRjNTJCTFFiRG0K",
+      "endpoints": [
+        "https://github.com/katarem/self-star/releases/latest/download/latest.json"
+      ]
     }
   }
 }

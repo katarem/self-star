@@ -1,6 +1,7 @@
 //! Native side of the client: exposes the audio engine to the user interface.
 
 mod engine;
+mod install;
 mod remote;
 mod replays;
 
@@ -162,7 +163,8 @@ fn stop_capture(engine: State<Engine>) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
+        .plugin(install::init())
         .manage(Engine::default())
         .invoke_handler(tauri::generate_handler![
             list_inputs,
@@ -179,7 +181,13 @@ pub fn run() {
             load_replay,
             remote_host_start,
             start_relay,
-        ])
+        ]);
+    // Desktop builds replace themselves from the releases; phones use the install plugin.
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init());
+    builder
         .run(tauri::generate_context!())
         .expect("the application failed to start");
 }

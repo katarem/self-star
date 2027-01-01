@@ -175,5 +175,13 @@
     "stop": "Stop sending",
     "sending": "Sending your voice to the computer.",
     "openPhoneMic": "Use this phone as a microphone"
+  },
+  "update": {
+    "check": "Check for updates",
+    "checking": "Checking for updates…",
+    "current": "You have the latest version ({{version}}).",
+    "available": "Version {{version}} is available.",
+    "install": "Update now",
+    "installing": "Installing {{version}}…"
   }
 }

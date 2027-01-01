@@ -6,6 +6,7 @@ import { Header } from "../components/Header";
 import { MicrophoneSelect } from "../components/MicrophoneSelect";
 import { PhoneHostPanel } from "../components/PhoneHostPanel";
 import { Slider } from "../components/Slider";
+import { UpdatePanel } from "../components/UpdatePanel";
 import {
   finishCalibration,
   finishPitchCalibration,
@@ -55,6 +56,7 @@ export function SettingsScreen({ server, onBack, onChangeServer, onPhoneMic }: P
   return (
     <main className="screen narrow">
       <Header title={t("settings.title")} onBack={onBack} />
+      <UpdatePanel />
       <PhoneHostPanel />
       <div className="row">
         <button type="button" onClick={onPhoneMic}>
